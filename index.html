@@ -308,8 +308,12 @@ select.sel{background:var(--bg3);color:#fff;border:1px solid var(--line);border-
 .bcrown.flip{animation:cflip 1.6s ease both}
 @keyframes cflip{0%{transform:perspective(600px) rotateY(-540deg) scale(.2);opacity:0}55%{opacity:1}100%{transform:perspective(600px) rotateY(0) scale(1)}}
 @keyframes cdrop{0%{transform:translateY(-55vh) scale(.4) rotate(-30deg);opacity:0}35%{transform:translateY(0) scale(1.15) rotate(6deg);opacity:1}55%{transform:scale(1) rotate(0)}85%{opacity:1}100%{transform:translateY(-8px) scale(1.05);opacity:0}}
+html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
+body{position:relative}
+#app,.rows,.row,.sbox{overflow-x:clip}
+.row .scroller,.row .track{overflow-x:auto}
 /* ===== motion layer (html.mo only; off for reduce-motion / data-saver / 2G) ===== */
-.mo .row.rv{opacity:0;transform:translateX(34px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.mo .row.rv{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
 .mo .row.rv.in{opacity:1;transform:none}
 .mo .card img.bu{filter:blur(14px);transform:scale(1.06);transition:filter .5s ease,transform .5s ease}
 .mo .card img.bu.ld{filter:none;transform:none}
@@ -324,7 +328,7 @@ select.sel{background:var(--bg3);color:#fff;border:1px solid var(--line);border-
 .rip>.rp{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:rpl .6s ease-out forwards;pointer-events:none}
 @keyframes rpl{to{transform:scale(1);opacity:0}}
 .mo .ep.pin{animation:epin .35s ease both}
-@keyframes epin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes epin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .mo .shk{animation:shk .45s ease}
 @keyframes shk{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 .mo .lkpop{animation:lkp .4s cubic-bezier(.2,1.6,.4,1)}
@@ -350,7 +354,7 @@ select.sel{background:var(--bg3);color:#fff;border:1px solid var(--line);border-
 #ptr.sp{animation:ptrs .8s linear infinite}
 @keyframes ptrs{to{transform:rotate(360deg)}}
 /* festival */
-#fest{position:fixed;inset:0;pointer-events:none;z-index:9000;overflow:hidden}
+#fest{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9000;overflow:hidden;contain:paint}
 #fest i{position:absolute;top:-8%;font-style:normal;animation:fall linear infinite;will-change:transform}
 @keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
 .fbn{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:linear-gradient(135deg,#f5c542,#e55);color:#111;font-weight:800;padding:9px 18px;border-radius:30px;z-index:9001;box-shadow:0 6px 22px rgba(0,0,0,.5);animation:pgin .6s ease both;max-width:90vw;text-align:center}
@@ -1538,7 +1542,7 @@ christmas:{e:['❄️','🎄','⛄','🎁'],t:'🎄 Merry Christmas! 🎄'}};
 function festival(n){
   var f=FESTS[n];if(!f||!MO||$('#fest'))return;
   var d=document.createElement('div');d.id='fest';var h='';
-  for(var i=0;i<14;i++)h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;font-size:'+(14+Math.random()*16|0)+'px;animation-duration:'+(9+Math.random()*9).toFixed(1)+'s;animation-delay:-'+(Math.random()*12).toFixed(1)+'s;opacity:.85">'+f.e[i%f.e.length]+'</i>';
+  for(var i=0;i<14;i++)h+='<i style="left:'+(Math.random()*90).toFixed(1)+'%;font-size:'+(14+Math.random()*16|0)+'px;animation-duration:'+(9+Math.random()*9).toFixed(1)+'s;animation-delay:-'+(Math.random()*12).toFixed(1)+'s;opacity:.85">'+f.e[i%f.e.length]+'</i>';
   d.innerHTML=h;document.body.appendChild(d);
   var k='atx-fb:'+n+':'+new Date().toDateString(),sh='';try{sh=sessionStorage.getItem(k)||''}catch(e){}
   if(!sh){try{sessionStorage.setItem(k,'1')}catch(e){}var b=document.createElement('div');b.className='fbn';b.textContent=f.t;document.body.appendChild(b);setTimeout(function(){b.remove()},4500)}
