@@ -86,6 +86,14 @@ h3{font-size:1.15rem;margin:28px 0 12px}
 .card,.card *{min-width:0}
 .noimg{overflow:hidden;overflow-wrap:anywhere;word-break:break-word}
 .card .ov .t,.card .t{overflow-wrap:anywhere;word-break:break-word}
+.nxr{width:38px;height:38px;float:right;margin:0 0 6px 10px;position:relative}.nxr svg{width:100%;height:100%;transform:rotate(-90deg)}.nxr circle{fill:none;stroke-width:4;stroke-linecap:round}.nxr .t{stroke:#444}.nxr .f{stroke:#fff;stroke-dasharray:101;stroke-dashoffset:0;transition:stroke-dashoffset 8s linear}
+.dz{position:absolute;top:0;bottom:64px;width:30%;z-index:3;display:none;-webkit-tap-highlight-color:transparent}.dz.l{left:0}.dz.r{right:0}
+@media(pointer:coarse){.dz{display:block}}
+.dz i{position:absolute;top:50%;left:50%;width:110px;height:110px;margin:-55px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;display:none;place-items:center;font:700 .95rem system-ui;font-style:normal;text-align:center;animation:dzr .55s ease-out forwards;pointer-events:none}
+@keyframes dzr{from{transform:scale(.5);opacity:1}to{transform:scale(1.25);opacity:0}}
+.bfr{position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:bsp .8s linear infinite;display:none;z-index:2;pointer-events:none}
+.bfr.on{display:block}@keyframes bsp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.dz i,.bfr{animation-duration:.01s}.nxr .f{transition:none}}
 </style>
 </head>
 <body>
@@ -100,7 +108,8 @@ h3{font-size:1.15rem;margin:28px 0 12px}
   <div class="pw" id="pw">
     <video id="v" controls autoplay playsinline preload="metadata"></video>
     <div class="err" id="err"><div><b>Video cannot be played</b><br><small>Please refresh in a little while. If it still does not play, try “Download”.</small></div></div>
-    <div class="nx" id="nx"><b id="nxt">Next episode</b><small id="nxs"></small><div class="r"><button class="btn w" id="nxgo">Play now</button><button class="btn g" id="nxno">Cancel</button></div></div>
+    <div class="bfr" id="bfr"></div><div class="dz l" id="dzl"><i id="dzli"></i></div><div class="dz r" id="dzr"><i id="dzri"></i></div>
+    <div class="nx" id="nx"><div class="nxr"><svg viewBox="0 0 36 36"><circle class="t" cx="18" cy="18" r="16"/><circle class="f" id="nxf" cx="18" cy="18" r="16"/></svg></div><b id="nxt">Next episode</b><small id="nxs"></small><div class="r"><button class="btn w" id="nxgo">Play now</button><button class="btn g" id="nxno">Cancel</button></div></div>
   </div>
 
   <div class="adban" id="adban"></div>
@@ -202,12 +211,32 @@ v.addEventListener('pause',function(){saveCW(true)});
 window.addEventListener('pagehide',function(){saveCW(true)});
 document.addEventListener('visibilitychange',function(){if(document.hidden)saveCW(true)});
 
+
+/* ---- motion: buffering spinner + double-tap seek ---- */
+(function(){
+  var b=$('#bfr');
+  ['waiting','seeking','stalled'].forEach(function(n){v.addEventListener(n,function(){if(!v.paused)b.classList.add('on')})});
+  ['playing','canplay','pause','seeked','ended'].forEach(function(n){v.addEventListener(n,function(){b.classList.remove('on')})});
+  function zone(id,iid,dir){
+    var z=$(id),ic=$(iid),last=0,tm=0;
+    z.addEventListener('click',function(){
+      var now=Date.now();
+      if(now-last<320){clearTimeout(tm);last=0;
+        try{v.currentTime=Math.max(0,Math.min((v.duration||1e9),v.currentTime+dir*10))}catch(e){}
+        ic.textContent=(dir>0?'▶▶ +10s':'◀◀ −10s');ic.style.display='grid';ic.style.animation='none';void ic.offsetWidth;ic.style.animation='';
+        setTimeout(function(){ic.style.display='none'},560);
+      }else{last=now;tm=setTimeout(function(){last=0;if(v.paused)v.play();else v.pause()},330)}
+    });
+  }
+  zone('#dzl','#dzli',-1);zone('#dzr','#dzri',1);
+})();
+
 /* ---- next episode ---- */
 var nextShown=false;
 function showNext(){
   if(!fv||!fv.next||nextShown)return;nextShown=true;
   $('#nxt').textContent='Up next: '+(fv.next_text||'Next');
-  var n=8;$('#nx').classList.add('show');
+  var n=8;$('#nx').classList.add('show');var rf=$('#nxf');if(rf){rf.style.transition='none';rf.style.strokeDashoffset='0';void rf.getBoundingClientRect();rf.style.transition='';rf.style.strokeDashoffset='101'}
   function tick(){$('#nxs').textContent='Playing in '+n+' seconds…';if(n<=0){go();return}n--;nextTimer=setTimeout(tick,1000)}
   function go(){clearTimeout(nextTimer);location.href='/w/'+fv.next.id}
   $('#nxgo').onclick=go;

@@ -44,20 +44,25 @@ type SubTrack struct {
 }
 
 type vipState struct {
-	ads     AdsCfg
-	subs    map[int][]SubTrack
-	qlock   bool
-	aiOff   bool        // AI support band
-	idxOff  bool        // auto-index band
-	srcMap  map[int]int // source channel message -> storage message (import yaad)
-	idxLast int         // source channel: yahan tak ke messages dekh liye
-	bf      bfState     // backfill (poora channel scan) ki halat
-	trial   trialState
-	dev     devState
+	ads      AdsCfg
+	subs     map[int][]SubTrack
+	qlock    bool
+	aiOff    bool        // AI support band
+	idxOff   bool        // auto-index band
+	srcMap   map[int]int // source channel message -> storage message (import yaad)
+	idxLast  int         // source channel: yahan tak ke messages dekh liye
+	bf       bfState     // backfill (poora channel scan) ki halat
+	trial    trialState
+	dev      devState
+	festival string
 }
 
 // loadVipSetting: Hub load ke time settings docs se (hub.go call karta hai)
 func (h *Hub) loadVipSetting(id string, b []byte) {
+	if id == cFestivalKey {
+		h.loadFestival(b)
+		return
+	}
 	if id == cDevLimitKey {
 		h.loadDevLimit(b)
 		return

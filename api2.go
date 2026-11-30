@@ -74,6 +74,7 @@ func (a *Accounts) ExtraConfig(r *http.Request) map[string]any {
 		"accounts": a.hub.mail != nil && a.hub.mail.Enabled(),
 		"gate":     a.gateOn(),
 		"prem":     a.premiumOn(),
+		"festival": a.hub.Festival(),
 		"owner":    a.owner,
 		"ad":       a.adPublic(),
 		"apk":      a.apkPublic(),

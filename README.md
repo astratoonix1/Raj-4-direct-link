@@ -410,3 +410,15 @@ Safety: agent sirf admin account ke liye hai (server check karta hai), users ke 
 | Premium per season | `seasons.go`, `catalog.go` | A series season is premium by its own release year. Bot: `/seasons` backfills old series. |
 
 Upload **all files** together; `main.go`, `adminhub.go`, `userbot.go` only compile on Koyeb (gotd).
+
+### Motion & polish (latest)
+| Feature | Where |
+|---|---|
+| Rows slide in, blur-up posters, top-10 number pop, ripple on tap, locked shake, like pop, rating count-up, page fade, play-button pulse, premium plan shine, Ken Burns on title hero | `index.html` (`html.mo` motion layer) |
+| Premium welcome overlay + countdown ring (trial/plan time left) | `index.html` `premWelcome()` |
+| Theme colour picker (menu) | `index.html` `themeMenu()` |
+| Pull-to-refresh (installed PWA only) | `index.html` |
+| Festival theme (`/festival diwali\|holi\|newyear\|christmas\|eid\|off`) | `festival.go`, `index.html` |
+| Double-tap ±10s with ripple, buffering spinner, next-episode countdown ring | `watch.html` |
+
+All motion switches off automatically for reduced-motion, Data Saver and 2G.

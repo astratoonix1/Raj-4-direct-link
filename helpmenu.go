@@ -91,6 +91,10 @@ ya /ad <image https link> | text | link
 /ad — haal, /adon /adoff /addel`},
 	{"test", "🔧 Test", `🔧 TEST
 /testmail <email> — Gmail OTP mail jaa rahi hai ya nahi`},
+	{"fest", "🎉 Festival", `🎉 FESTIVAL THEME
+/festival — haal
+/festival diwali|holi|newyear|christmas|eid — site par halka festival mahaul
+/festival off — band`},
 }
 
 const helpHome = "👋 Admin panel — ye bot tumhari site ka remote control hai.\n\n" +
