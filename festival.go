@@ -1,6 +1,6 @@
 package main
 
-// Festival theme: admin ek command se site par halka festival mahaul laga sakta hai (diwali, holi, newyear, christmas, eid).
+// Festival theme: admin ek command se site par halka festival mahaul laga sakta hai.
 // Admin: /festival (haal), /festival <naam>, /festival off.
 
 import (
@@ -13,7 +13,11 @@ import (
 
 const cFestivalKey = "festival"
 
-var festivals = []string{"diwali", "holi", "newyear", "christmas", "eid"}
+var festivals = []string{
+	"diwali", "holi", "durgapuja", "navratri", "dussehra", "ganesh", "janmashtami", "ramnavami",
+	"shivratri", "rakhi", "saraswati", "kalipuja", "lakshmi", "rathyatra", "chhath", "sankranti",
+	"bohagbihu", "maghbihu", "katibihu", "boishakh", "hanuman", "guru", "newyear", "christmas",
+}
 
 func validFestival(n string) bool {
 	for _, f := range festivals {

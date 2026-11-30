@@ -93,7 +93,7 @@ ya /ad <image https link> | text | link
 /testmail <email> — Gmail OTP mail jaa rahi hai ya nahi`},
 	{"fest", "🎉 Festival", `🎉 FESTIVAL THEME
 /festival — haal
-/festival diwali|holi|newyear|christmas|eid — site par halka festival mahaul
+/festival <naam> — site par halka festival mahaul. Naam: diwali holi durgapuja navratri dussehra ganesh janmashtami ramnavami shivratri rakhi saraswati kalipuja lakshmi rathyatra chhath sankranti bohagbihu maghbihu katibihu boishakh hanuman guru newyear christmas
 /festival off — band`},
 }
 

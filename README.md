@@ -418,7 +418,7 @@ Upload **all files** together; `main.go`, `adminhub.go`, `userbot.go` only compi
 | Premium welcome overlay + countdown ring (trial/plan time left) | `index.html` `premWelcome()` |
 | Theme colour picker (menu) | `index.html` `themeMenu()` |
 | Pull-to-refresh (installed PWA only) | `index.html` |
-| Festival theme (`/festival diwali\|holi\|newyear\|christmas\|eid\|off`) | `festival.go`, `index.html` |
+| Festival theme (`/festival <festival name>\|off`) | `festival.go`, `index.html` |
 | Double-tap ±10s with ripple, buffering spinner, next-episode countdown ring | `watch.html` |
 
 All motion switches off automatically for reduced-motion, Data Saver and 2G.

@@ -1510,7 +1510,31 @@ function premWelcome(){
   window.addEventListener('touchend',function(){if(!on)return;on=false;if(dy>110){el.classList.add('sp');el.style.top='20px';setTimeout(function(){location.reload()},350)}else el.style.top='-46px'});
 })();
 /* festival */
-var FESTS={diwali:{e:['🪔','✨','🎆','🧨'],t:'🪔 Happy Diwali! 🪔'},holi:{e:['🎨','💜','💛','💚','🩷'],t:'🎨 Happy Holi! 🎨'},newyear:{e:['🎉','🎊','🥳','✨'],t:'🎉 Happy New Year! 🎉'},christmas:{e:['❄️','🎄','⛄','🎁'],t:'🎄 Merry Christmas! 🎄'},eid:{e:['🌙','⭐','✨','🕌'],t:'🌙 Eid Mubarak! 🌙'}};
+var FESTS={
+diwali:{e:['🪔','✨','🎆','🧨'],t:'🪔 Happy Diwali! 🪔'},
+holi:{e:['🎨','💜','💛','💚','🩷'],t:'🎨 Happy Holi! 🎨'},
+durgapuja:{e:['🔱','🌺','🪔','🥁','✨'],t:'🔱 Shubho Durga Puja! 🔱'},
+navratri:{e:['🔱','🪔','🌺','💃'],t:'🌺 Happy Navratri! 🌺'},
+dussehra:{e:['🏹','🔥','🪔','✨'],t:'🏹 Happy Dussehra! 🏹'},
+ganesh:{e:['🐘','🌺','🪔','🌼'],t:'🐘 Ganpati Bappa Morya! 🐘'},
+janmashtami:{e:['🦚','🪈','🪔','🌸'],t:'🦚 Happy Janmashtami! 🦚'},
+ramnavami:{e:['🏹','🚩','🌺','🪔'],t:'🚩 Jai Shri Ram! Happy Ram Navami 🚩'},
+shivratri:{e:['🔱','🕉️','🌙','🌼'],t:'🕉️ Har Har Mahadev! 🕉️'},
+rakhi:{e:['🧿','🌸','🎀','✨'],t:'🎀 Happy Raksha Bandhan! 🎀'},
+saraswati:{e:['📚','🪶','🌼','🎶'],t:'📚 Shubho Saraswati Puja! 📚'},
+kalipuja:{e:['🔱','🪔','🌺','✨'],t:'🪔 Shubho Kali Puja! 🪔'},
+lakshmi:{e:['🪷','🪙','🪔','✨'],t:'🪷 Shubho Lakshmi Puja! 🪷'},
+rathyatra:{e:['🛕','🚩','🌼','🪔'],t:'🛕 Jai Jagannath! Happy Rath Yatra 🛕'},
+chhath:{e:['🌅','🪔','🍌','🌾'],t:'🌅 Happy Chhath Puja! 🌅'},
+sankranti:{e:['🪁','🌾','☀️','🌼'],t:'🪁 Happy Makar Sankranti! 🪁'},
+bohagbihu:{e:['💃','🌺','🥁','🌾'],t:'🌺 Xubho Bohag Bihu! 🌺'},
+maghbihu:{e:['🔥','🌾','🍚','✨'],t:'🔥 Xubho Magh Bihu! 🔥'},
+katibihu:{e:['🪔','🌾','🌿','✨'],t:'🪔 Xubho Kati Bihu! 🪔'},
+boishakh:{e:['🌼','🥁','🍬','🎶'],t:'🌼 Shubho Noboborsho! 🌼'},
+hanuman:{e:['🚩','🙏','🌼','🪔'],t:'🚩 Jai Bajrangbali! 🚩'},
+guru:{e:['🙏','🌼','🪔','✨'],t:'🙏 Happy Guru Purnima! 🙏'},
+newyear:{e:['🎉','🎊','🥳','✨'],t:'🎉 Happy New Year! 🎉'},
+christmas:{e:['❄️','🎄','⛄','🎁'],t:'🎄 Merry Christmas! 🎄'}};
 function festival(n){
   var f=FESTS[n];if(!f||!MO||$('#fest'))return;
   var d=document.createElement('div');d.id='fest';var h='';
