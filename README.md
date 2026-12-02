@@ -422,3 +422,6 @@ Upload **all files** together; `main.go`, `adminhub.go`, `userbot.go` only compi
 | Double-tap ±10s with ripple, buffering spinner, next-episode countdown ring | `watch.html` |
 
 All motion switches off automatically for reduced-motion, Data Saver and 2G.
+
+### App-like caching
+Service worker v2 (`pwa.go`): posters/images cache-first (up to 500), `/api/home`, `/api/browse`, `/api/title/`, `/api/config` and the home page shell are shown instantly from the phone cache and refreshed in the background. Login, `/api/me`, premium, payments, sync, search and video streams are never cached.

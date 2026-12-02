@@ -513,7 +513,17 @@ func (a *App) vipCommand(m *tgbotapi.Message, arg string) bool {
 	case "unvip":
 		if u, ok := user(); ok {
 			a.hub.SetVIP(u.ID, false)
-			a.send(chat, "VIP hata diya: "+u.Email)
+			fresh := a.hub.UserByID(u.ID)
+			msg := "VIP hata diya: " + u.Email + " (" + u.Pub + ")"
+			switch {
+			case fresh != nil && a.acc != nil && a.acc.isAdmin(fresh):
+				msg += "\n\n⚠️ Ye email ADMIN list mein hai (ADMIN_EMAILS), isliye site par ye hamesha VIP/Admin dikhega. Free dekhna ho to doosre account se test karo."
+			case fresh != nil && fresh.Verified:
+				msg += "\n\n🔵 Blue Tick abhi bhi hai (alag se diya gaya tha). Hatane ke liye /unverify"
+			default:
+				msg += "\nAb ye FREE user hai. User ki site par agli baar tab/app kholne par ya refresh karne par badal jayega."
+			}
+			a.send(chat, msg)
 		}
 	case "verify":
 		if u, ok := user(); ok {

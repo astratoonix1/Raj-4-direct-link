@@ -710,6 +710,14 @@ function applySync(s,merge){
   try{localStorage.setItem('atx-dirty','1')}catch(e){}
   pushSync();
 }
+/* status badalne par (VIP hata/diya) tab/app par wapas aate hi dobara check */
+var lastMeChk=0;
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden||!ME||Date.now()-lastMeChk<15000)return;lastMeChk=Date.now();
+  api('/api/me').then(function(r){var u=r&&r.user;if(!u)return;
+    var ch=(!!u.premium!==!!ME.premium)||(!!u.vip!==!!ME.vip)||(u.status!==ME.status)||(!!u.blue!==!!ME.blue);
+    if(ch){ME=u;paintProfile();route()}}).catch(function(){})
+});
 function loadMe(){return api('/api/me').then(function(r){ME=r.user||null;if(ME){try{localStorage.setItem('atx-acct','1')}catch(e){}applySync(r.sync,false)}else{try{localStorage.removeItem('atx-acct')}catch(e){}}}).catch(function(){})}
 function afterAuth(user,msg){
   ME=user;try{localStorage.setItem('atx-acct','1')}catch(e){}

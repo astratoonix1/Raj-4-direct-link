@@ -107,17 +107,57 @@ func iconPNG(name string) []byte {
 	return b
 }
 
-const swJS = `// NX service worker: sirf page-navigation ko sambhalta hai (offline hone par saaf message).
-// API, video stream aur downloads ko bilkul nahi chhuta.
-const OFFLINE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title><body style="margin:0;background:#0b0b0f;color:#f2f2f5;font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px"><div><div style="font-size:3rem">📡</div><h2>Internet nahi hai</h2><p style="color:#9a9aa8">Connection check karo aur dobara try karo.</p><button onclick="location.reload()" style="background:#E50914;color:#fff;border:0;border-radius:6px;padding:12px 22px;font-size:1rem">Retry</button></div></body>';
+const swJS = `// NX service worker v2 — app jaisa feel: ek baar load hua data/poster phone mein cache rehta hai.
+// Cache: poster/images (cache-first), home/browse/title/config data + page shell (turant dikhao, peeche se naya le aao).
+// Kabhi cache nahi: login, /api/me, premium, payment, sync, video stream (/s/ /d/), search.
+const VER = 'nx-v2', IMG = VER + '-img', DATA = VER + '-data';
+const OFFLINE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title><body style="margin:0;background:#0b0b0f;color:#f2f2f5;font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px"><div><div style="font-size:3rem">📡</div><h2>No internet</h2><p style="color:#9a9aa8">Check your connection and try again.</p><button onclick="location.reload()" style="background:#E50914;color:#fff;border:0;border-radius:6px;padding:12px 22px;font-size:1rem">Retry</button></div></body>';
 self.addEventListener('install', function () { self.skipWaiting(); });
-self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (ks) {
+    return Promise.all(ks.filter(function (k) { return k.indexOf(VER) !== 0; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+function trim(name, max) {
+  caches.open(name).then(function (c) {
+    c.keys().then(function (ks) { if (ks.length > max) { c.delete(ks[0]); } });
+  });
+}
+function swr(e, name, key) {
+  e.respondWith(caches.open(name).then(function (c) {
+    return c.match(key).then(function (hit) {
+      var net = fetch(e.request).then(function (res) {
+        if (res && res.status === 200) { c.put(key, res.clone()); }
+        return res;
+      }).catch(function () { return hit || new Response(OFFLINE, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }); });
+      return hit || net;
+    });
+  }));
+}
 self.addEventListener('fetch', function (e) {
   var r = e.request;
-  if (r.mode !== 'navigate') return;
-  e.respondWith(fetch(r).catch(function () {
-    return new Response(OFFLINE, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-  }));
+  if (r.method !== 'GET' || r.headers.has('range')) return;
+  var u = new URL(r.url), same = u.origin === location.origin;
+  if (r.mode === 'navigate') {
+    if (same && u.pathname === '/') { swr(e, DATA, '/'); return; }
+    e.respondWith(fetch(r).catch(function () {
+      return new Response(OFFLINE, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    }));
+    return;
+  }
+  if (same && /^\/api\/(home|browse|title\/|config)/.test(u.pathname)) { swr(e, DATA, r.url); trim(DATA, 80); return; }
+  if (same && (/^\/(api|s|d|w|share|admin)\//.test(u.pathname) || u.pathname === '/sw.js')) return;
+  if (r.destination === 'image') {
+    e.respondWith(caches.open(IMG).then(function (c) {
+      return c.match(r).then(function (hit) {
+        if (hit) { return hit; }
+        return fetch(r).then(function (res) {
+          if (res && (res.status === 200 || res.type === 'opaque')) { c.put(r, res.clone()); trim(IMG, 500); }
+          return res;
+        });
+      });
+    }));
+  }
 });
 `
 
