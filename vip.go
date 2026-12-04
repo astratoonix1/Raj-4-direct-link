@@ -55,10 +55,14 @@ type vipState struct {
 	trial    trialState
 	dev      devState
 	festival string
+	media    mediaState
 }
 
 // loadVipSetting: Hub load ke time settings docs se (hub.go call karta hai)
 func (h *Hub) loadVipSetting(id string, b []byte) {
+	if h.loadMedia(id, b) {
+		return
+	}
 	if id == cFestivalKey {
 		h.loadFestival(b)
 		return
@@ -327,11 +331,13 @@ func (h *Hub) DelSub(id, n int) bool {
 		if len(list) == 0 {
 			return false
 		}
+		h.dropOrphanTextLocked(list)
 		delete(h.vip.subs, id)
 	} else {
 		if n < 1 || n > len(list) {
 			return false
 		}
+		h.dropOrphanTextLocked(list[n-1 : n])
 		h.vip.subs[id] = append(list[:n-1:n-1], list[n:]...)
 	}
 	h.saveSubsLocked()
@@ -416,7 +422,17 @@ func (a *Accounts) subsHandler(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	vtt, err := fetchVTT(list[n-1].URL)
+	var vtt string
+	if strings.HasPrefix(list[n-1].URL, stxPrefix) {
+		var ok bool
+		if vtt, ok = a.hub.SubText(list[n-1].URL); !ok {
+			http.NotFound(w, r)
+			return
+		}
+		err = nil
+	} else {
+		vtt, err = fetchVTT(list[n-1].URL)
+	}
 	if err != nil {
 		http.Error(w, "subtitle not available", http.StatusBadGateway)
 		return

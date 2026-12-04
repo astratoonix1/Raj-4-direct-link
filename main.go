@@ -984,6 +984,13 @@ func (a *App) onMessage(m *tgbotapi.Message) {
 		a.adPhoto(m)
 		return
 	}
+	if m.Document != nil && strings.HasPrefix(strings.TrimSpace(m.Caption), "/subup") {
+		cm := *m
+		cm.Text = strings.TrimSpace(m.Caption)
+		cm.Entities = []tgbotapi.MessageEntity{{Type: "bot_command", Offset: 0, Length: len("/subup")}}
+		a.mediaCommand(&cm, strings.TrimSpace(strings.TrimPrefix(cm.Text, "/subup")))
+		return
+	}
 	if m.IsCommand() {
 		if a.hubCommand(m) {
 			return

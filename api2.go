@@ -404,6 +404,7 @@ func (a *Accounts) Register(mux *http.ServeMux) {
 	})
 	mux.HandleFunc("/api/ad/img", a.adImage)
 	mux.HandleFunc("/api/subs/", a.subsHandler)
+	mux.HandleFunc("/api/media/", a.mediaHandler)
 	a.agentHandlers(mux)
 	a.helpHandlers(mux)
 	a.adminHandlers(mux)

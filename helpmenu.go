@@ -91,6 +91,15 @@ ya /ad <image https link> | text | link
 /ad — haal, /adon /adoff /addel`},
 	{"test", "🔧 Test", `🔧 TEST
 /testmail <email> — Gmail OTP mail jaa rahi hai ya nahi`},
+	{"play", "🎬 Player extras", `🎬 PLAYER EXTRAS (file id = site ke /w/1234 wala number)
+/intro 1234 0:20 1:35 — Skip Intro button (end mein "all" = poora season)
+/recap 1234 0:00 0:15 — Skip Recap button
+/intro 1234 off — hatao (recap ke liye /recap)
+/chapters 1234 — agli lines mein "0:00 Intro" "2:10 Topic 1"
+/chapters 1234 off — hatao
+/subup 1234 Hindi — .srt/.vtt file ko Reply karke (ya file ke caption mein)
+/subtr 1234 1 Hinglish — Gemini se subtitle translate (1 = track number)
+/marks 1234 — us file ka sab kuch ek jagah`},
 	{"fest", "🎉 Festival", `🎉 FESTIVAL THEME
 /festival — haal
 /festival <naam> — site par halka festival mahaul. Naam: diwali holi durgapuja navratri dussehra ganesh janmashtami ramnavami shivratri rakhi saraswati kalipuja lakshmi rathyatra chhath sankranti bohagbihu maghbihu katibihu boishakh hanuman guru newyear christmas

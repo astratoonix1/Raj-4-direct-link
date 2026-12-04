@@ -425,3 +425,8 @@ All motion switches off automatically for reduced-motion, Data Saver and 2G.
 
 ### App-like caching
 Service worker v2 (`pwa.go`): posters/images cache-first (up to 500), `/api/home`, `/api/browse`, `/api/title/`, `/api/config` and the home page shell are shown instantly from the phone cache and refreshed in the background. Login, `/api/me`, premium, payments, sync, search and video streams are never cached.
+
+### Futuristic look + pro player
+**Site (`index.html`)** — dynamic poster colour (glow/aurora/title mood), glass panels, pointer neon glow and 3D tilt on cards, device-tilt poster on the title page, cinematic logo intro before the player (once per session, Skip button), Dark / AMOLED / Light + custom accent colour, tap/whoosh/chime sounds. Menu → "Look" block holds the toggles (Sounds, Play intro).
+**Player (`watch.html`)** — Skip Intro / Skip Recap button, timeline strip with chapter ticks + live thumbnail preview, chapters list, playback-speed memory, Picture-in-Picture, fullscreen that keeps the overlays, audio-track switch (Safari only), remembers subtitle language.
+**Admin bot (`media.go`)** — `/intro`, `/recap`, `/chapters`, `/subup` (reply to an .srt/.vtt file), `/subtr` (Gemini translate), `/marks`. Data via `/api/media/<file id>`.
