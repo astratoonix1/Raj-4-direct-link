@@ -1660,6 +1660,7 @@ func (a *App) linksText(id int) string {
 // ============================================================
 
 func main() {
+	printBanner(os.Stdout)
 	cfg, err := loadConfig()
 	if err != nil {
 		log.Fatalf("config error: %v", err)

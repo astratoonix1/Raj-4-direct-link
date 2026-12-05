@@ -433,3 +433,9 @@ Service worker v2 (`pwa.go`): posters/images cache-first (up to 500), `/api/home
 
 ### FX layer (menu → Look → Effects: Off / Normal / Max)
 Max: cursor/touch trail, spotlight reveal on home. Normal+: parallax + scroll-linked hero, glitch hero transition, title text decode, magnetic buttons, card→title shared-element morph (View Transitions), holographic foil on premium cards, neon rotating border on plan cards, glitch on locked items, unlock explosion (confetti + shockwave + crown flip) on premium welcome, one-time splash screen per session. Default is Normal for everyone (user can switch to Max/Off in the menu); everything is Off for reduced-motion / Data Saver / 2G.
+
+### Owner portrait
+Pixel-art photo (resolves from big pixels). Hover = coloured terminal-ASCII portrait made only of the letters R A J D E V; click/tap = full terminal window (`cat raj_dev.txt`). Shown in the footer of Home/category pages and on the Contact page. Photo is embedded in `index.html` as a 100×125 JPEG (`OWNER_IMG`); name/Telegram come from the owner settings (`OWNER`), defaults Raj Dev / @raj_dev_01.
+
+### Startup banner (deploy logs / terminal)
+`banner.go` prints the RAJ DEV letter portrait (letters R A J D E V only) when the server starts, so it appears in Koyeb deploy logs and in a local terminal. Plain text in logs by default; full colour automatically in a real terminal, or force with `BANNER_COLOR=1`. Disable with `BANNER=0`.
