@@ -429,6 +429,23 @@ html[data-mode=light] #spot{display:none}
 .pxbig .pix{width:170px}
 @media(max-width:560px){.pixf{flex-direction:column;text-align:center}.pxt{align-items:center}}
 
+/* portrait avatar */
+.rjav{--s:56px;display:inline-block;flex:none;vertical-align:middle;width:var(--s);height:calc(var(--s)*1.25);border-radius:calc(var(--s)*.2);background:#0a0c10 center/cover no-repeat;border:2px solid var(--red);box-shadow:0 0 12px rgba(var(--dc),.55);cursor:pointer;position:relative;overflow:hidden}
+.rjav.sm{border-width:1px}
+body.pav-rgb .rjav{border-color:#ff2a2a;box-shadow:0 0 14px #f22}
+body.pav-green .rjav{border-color:#19e36b;box-shadow:0 0 14px #19e36b}
+body.pav-anim.pav-rgb .rjav,body.pav-anim.pav-rgb #termcv{animation:pavh 5s linear infinite}
+body.pav-anim.pav-green .rjav{animation:pavg 2.2s ease-in-out infinite}
+body.pav-anim.pav-color .rjav{animation:pavc 2.4s ease-in-out infinite}
+@keyframes pavh{to{filter:hue-rotate(360deg)}}
+@keyframes pavg{0%,100%{box-shadow:0 0 5px #19e36b}50%{box-shadow:0 0 22px #19e36b,0 0 6px #9dffbf}}
+@keyframes pavc{0%,100%{box-shadow:0 0 6px rgba(var(--dc),.5)}50%{box-shadow:0 0 22px rgba(var(--dc),.95)}}
+.agh{display:flex;align-items:center;gap:12px;margin-bottom:6px}.agh h1{margin:0}
+.agl .m.a.hv{position:relative;padding-left:46px}.agl .m.a.hv .rjav{position:absolute;left:8px;top:8px}
+.bub .rjav{float:left;margin:0 8px 2px 0}.bub.a{overflow:hidden}
+#mhelp .rjav{margin-right:8px}
+.owner .rjav{margin:0}
+.msetp{margin-top:6px}
 /* terminal portrait window */
 #termx{position:fixed;inset:0;z-index:100003;background:rgba(0,0,0,.82);display:grid;place-items:center;padding:14px;animation:fi .2s ease;overflow:auto}
 #termx .tw{width:min(96vw,640px);background:#0a0c10;border:1px solid #2a2f3a;border-radius:10px;box-shadow:0 20px 70px rgba(0,0,0,.8),0 0 40px rgba(25,227,107,.12);overflow:hidden}
@@ -674,7 +691,7 @@ footer{padding:30px var(--pad) 40px;color:var(--mut);font-size:.8rem;border-top:
       <button id="lout" type="button" style="display:none">🚪 Sign out</button>
       <div class="msep"></div>
       <a href="#/request">🎬 Movie / Series Request</a>
-      <a href="#/help" id="mhelp" style="display:none">🤖 Help Assistant</a>
+      <a href="#/help" id="mhelp" style="display:none"><span class="rjav sm" data-rj style="--s:20px"></span>Help Assistant</a>
       <a href="#/admin" id="madmin" style="display:none">📊 Dashboard (Admin)</a>
       <a href="#/agent" id="magent" style="display:none">🤖 Agent (Admin)</a>
       <a href="#/contact">👤 Connect Owner</a>
@@ -1103,11 +1120,11 @@ function renderHelp(){
   setActive('');
   if(!AIKEY){app.innerHTML='<div class="page"><div class="empty"><b>Help assistant abhi available nahi hai</b>Menu se "Contact Owner" use karo.</div></div>';return}
   var hist=chatLoad('atx-help');
-  app.innerHTML='<div class="page"><div class="agt"><h1>🤖 Help Assistant</h1><div class="hint">Website kaise use karni hai, login, OTP, premium — kuch bhi poocho. Sirf website ki help milegi.</div>'+
+  app.innerHTML='<div class="page"><div class="agt"><div class="agh">'+rajAv(48)+'<h1>Help Assistant</h1></div><div class="hint">Website kaise use karni hai, login, OTP, premium — kuch bhi poocho. Sirf website ki help milegi.</div>'+
    '<div class="agsug">'+['Gmail se login kaise karun?','OTP nahi aa raha / spam mein gaya','Premium kaise lun?','Movie request kaise karun?','Password bhool gaya'].map(function(t){return '<button type="button">'+esc(t)+'</button>'}).join('')+'</div>'+
    '<div class="agl" id="agl"></div><form class="agb" id="agf"><textarea id="agt" rows="1" maxlength="500" placeholder="Apna sawaal likho…"></textarea><button class="btn red" type="submit" id="ags">Send</button></form></div></div>';
   var L=$('#agl');
-  function add(cls,text){var d=document.createElement('div');d.className='m '+cls;d.textContent=text;L.appendChild(d);L.scrollTop=L.scrollHeight;return d}
+  function add(cls,text){var d=document.createElement('div');d.className='m '+cls;if(cls==='a'){d.classList.add('hv');d.innerHTML=rajAv(28,'sm');var tn=document.createElement('span');tn.textContent=text;d.appendChild(tn)}else d.textContent=text;L.appendChild(d);L.scrollTop=L.scrollHeight;return d}
   function save(){chatSave('atx-help',hist)}
   hist.forEach(function(m){add(m.r==='user'?'u':'a',m.t)});
   if(!hist.length)add('a','Namaste! 👋 Main help assistant hu. Login, Gmail OTP (spam folder bhi), premium, movie request — website se jude sawaal poocho.');
@@ -1117,7 +1134,7 @@ function renderHelp(){
     add('u',text);var wait=add('a','…');
     var h=hist.slice(-10);hist.push({r:'user',t:text,ts:Date.now()});save();
     post('/api/help',{text:text,history:h}).then(function(r){wait.remove();add('a',r.reply);hist.push({r:'model',t:r.reply,ts:Date.now()});save()})
-      .catch(function(e){wait.textContent='⚠️ '+(e.message||'Error')}).then(function(){busy=false;$('#ags').disabled=false;$('#agt').focus()})}
+      .catch(function(e){wait.classList.remove('hv');wait.textContent='⚠️ '+(e.message||'Error')}).then(function(){busy=false;$('#ags').disabled=false;$('#agt').focus()})}
   $('#agf').onsubmit=function(e){e.preventDefault();var t=$('#agt').value;$('#agt').value='';send(t)};
   $('#agt').onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#agf').requestSubmit()}};
   Array.prototype.forEach.call(document.querySelectorAll('.agsug button'),function(b){b.onclick=function(){send(b.textContent)}});
@@ -1357,7 +1374,7 @@ function renderRequest(){
 function renderContact(){
   setActive('');
   var o=OWNER||{},nm=o.name||'Owner';
-  app.innerHTML='<div class="page"><div class="pbox"><div class="pxbig">'+ownerCard()+'</div><div class="owner"><div class="op">'+(o.photo?'<img src="'+esc(o.photo)+'" alt="" onerror="this.remove()">':'')+esc(nm.charAt(0).toUpperCase())+'</div><div><h1 style="margin:0">'+esc(nm)+'</h1><span class="sub">Site owner</span></div></div>'+
+  app.innerHTML='<div class="page"><div class="pbox"><div class="pxbig">'+ownerCard()+'</div><div class="owner">'+rajAv(76)+'<div><h1 style="margin:0">'+esc(nm)+'</h1><span class="sub">Site owner</span></div></div>'+
    '<p class="about">'+esc(o.about||'')+'</p>'+(o.telegram?'<a class="btn ghost" target="_blank" rel="noopener" href="https://t.me/'+esc(o.telegram)+'">✈️ Find me on Telegram</a>':'')+
    '<h3>Send a message</h3><form id="cf" class="card">'+'<label>Your name</label>'+(ME?'<input id="cn" value="'+esc(ME.name)+'" disabled>':'<input id="cn" maxlength="40" placeholder="Your name" value="'+esc((ls('atx-cname','')||''))+'" required>')+
    '<label>Message</label><textarea id="ct" rows="4" maxlength="1000" placeholder="Write your message…" required></textarea><div class="err" id="er"></div><button class="btn red" type="submit">Send</button>'+
@@ -1368,7 +1385,7 @@ function renderContact(){
     var sig=l.length+':'+(l.length?l[l.length-1].id:'');var t=$('#th');if(!t)return;
     if(!force&&sig===lastSig)return;
     var near=force||lastSig===''||t.scrollHeight-t.scrollTop-t.clientHeight<70;lastSig=sig;
-    t.innerHTML=l.length?l.map(function(m){return '<div class="bub '+(m.dir==='a'?'a':'u')+'"><b>'+(m.dir==='a'?(m.ai?'🤖 AI Assistant':esc(nm)):'You'+tick(ME))+'</b><p>'+esc(m.text)+'</p><span>'+fmtT(m.t)+'</span></div>'}).join(''):'<div class="sub">No messages yet. Send the first one 🙂</div>';
+    t.innerHTML=l.length?l.map(function(m){return '<div class="bub '+(m.dir==='a'?'a':'u')+'">'+(m.dir==='a'?rajAv(30,'sm'):'')+'<b>'+(m.dir==='a'?(m.ai?'🤖 AI Assistant':esc(nm)):'You'+tick(ME))+'</b><p>'+esc(m.text)+'</p><span>'+fmtT(m.t)+'</span></div>'}).join(''):'<div class="sub">No messages yet. Send the first one 🙂</div>';
     if(near)t.scrollTop=t.scrollHeight}).catch(function(){})}
   submit($('#cf'),function(){var d={text:$('#ct').value};if(!ME){d.name=$('#cn').value.trim();ss('atx-cname',d.name)}
     return post('/api/contact',d).then(function(){$('#ct').value='';toast('Message sent ✓ The reply will appear here');loadT(true)})});
@@ -1638,6 +1655,8 @@ function settingsMenu(){
       '<div class="thm" id="sacc">'+THEMES.map(function(t){return '<i data-c="'+t[0]+'" style="background:'+t[0]+'" class="'+((acc||'#E50914').toLowerCase()===t[0].toLowerCase()?'on':'')+'"></i>'}).join('')+'<label class="cpk" title="Custom colour"><input type="color" id="scol" value="'+(acc||'#E50914')+'">＋</label></div>'+
       '<button type="button" id="ssfx">'+(sfxOn()?'🔊 Sounds: On':'🔇 Sounds: Off')+'</button>'+
       '<button type="button" id="sfxl">✨ Effects: '+({off:'Off',normal:'Normal',max:'Max'}[LVL])+'</button>'+
+      '<div class="sl msetp">🖼 Portrait</div><div class="seg" id="spav">'+[['rgb','RGB'],['green','Green'],['color','Colour']].map(function(m){return '<button type="button" data-p="'+m[0]+'" class="'+(m[0]===pavMode()?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div>'+
+      '<button type="button" id="spva">'+(lsGet('atx-pava','1')==='1'?'💡 Portrait glow: On':'💡 Portrait glow: Off')+'</button>'+
       '<button type="button" id="sint">'+(lsGet('atx-intro','1')==='1'?'🎬 Play intro: On':'🎬 Play intro: Off')+'</button>';
   }
   paint();
@@ -1646,6 +1665,8 @@ function settingsMenu(){
     var b=e.target.closest('button'),i=e.target.closest('i');
     if(b&&b.getAttribute('data-m')){lsSet('atx-mode',b.getAttribute('data-m'));applyLook();paint();sfx('tap')}
     else if(i){lsSet('atx-acc',i.getAttribute('data-c')==='#E50914'?'':i.getAttribute('data-c'));applyLook();paint();sfx('tap');dyeRefresh()}
+    else if(b&&b.getAttribute('data-p')){lsSet('atx-pav',b.getAttribute('data-p'));applyPav();pavRepaint();paint();sfx('tap')}
+    else if(b&&b.id==='spva'){lsSet('atx-pava',lsGet('atx-pava','1')==='1'?'0':'1');applyPav();paint();sfx('tap')}
     else if(b&&b.id==='ssfx'){lsSet('atx-sfx',sfxOn()?'0':'1');paint();sfx('chime')}
     else if(b&&b.id==='sfxl'){lsSet('atx-lvl',{off:'normal',normal:'max',max:'off'}[LVL]);location.reload()}
     else if(b&&b.id==='sint'){lsSet('atx-intro',lsGet('atx-intro','1')==='1'?'0':'1');paint()}
@@ -1836,7 +1857,7 @@ function pixLoad(cb){
 }
 /* terminal ASCII portrait: coloured letters that spell RAJ DEV */
 function termDraw(g,d,cols,rows,cw,ch,font,bg){
-  var W=cols*cw,H=rows*ch;g.fillStyle=bg||'#0a0c10';g.fillRect(0,0,W,H);g.font='bold '+font+'px ui-monospace,Menlo,Consolas,monospace';g.textBaseline='top';
+  var W=cols*cw,H=rows*ch;if(bg!==null){g.fillStyle=bg||'#0a0c10';g.fillRect(0,0,W,H)}g.font='bold '+font+'px ui-monospace,Menlo,Consolas,monospace';g.textBaseline='top';
   var UP='RAJDEV',LO='rajdev',k=0;
   for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){
     var i=(y*cols+x)*4,r=d[i],gg=d[i+1],b=d[i+2],l=(r*.3+gg*.59+b*.11)/255;
@@ -1853,7 +1874,7 @@ function termOpen(){
   var o=document.createElement('div');o.id='termx';
   o.innerHTML='<div class="tw"><div class="tb"><i></i><i></i><i></i><span>raj@astratoonix: ~</span><button type="button" id="termc" aria-label="Close">✕</button></div><div class="tc"><div class="tl"><span class="g">raj@astratoonix</span>:~$ cat raj_dev.txt</div><canvas id="termcv"></canvas><div class="tl"><span class="g">raj@astratoonix</span>:~$ <b class="cur">_</b></div></div></div>';
   document.body.appendChild(o);
-  pixLoad(function(){var cv=$('#termcv'),cols=100,rows=125,cw=6,chh=6.4;cv.width=cols*cw;cv.height=Math.round(rows*chh);var g=cv.getContext('2d');termDraw(g,PIX.big,cols,rows,cw,chh,7.4,'#0a0c10')});
+  pixLoad(function(){var cv=$('#termcv'),cols=100,rows=125,cw=6,chh=6.4;cv.width=cols*cw;cv.height=Math.round(rows*chh);var g=cv.getContext('2d');termDraw(g,pavMode()==='green'?pavData(true):PIX.big,cols,rows,cw,chh,7.4,'#0a0c10')});
   function cl(){o.remove();document.removeEventListener('keydown',kd)}
   function kd(e){if(e.key==='Escape')cl()}
   document.addEventListener('keydown',kd);$('#termc').onclick=cl;o.onclick=function(e){if(e.target===o)cl()};
@@ -1882,6 +1903,32 @@ function pixMount(host){
   host.setAttribute('role','img');host.setAttribute('aria-label','Portrait of the site owner');host.title='Hover for RAJ DEV code — click for the full terminal view';
 }
 (function(){var q=0;new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=0;var hs=$$('[data-pix]:not(.pxd)');if(hs.length)pixLoad(function(){hs.forEach(function(h){if(!h.classList.contains('pxd'))pixMount(h)})})})}).observe(app,{childList:true,subtree:true})})();
+/* portrait avatar (RAJ letters) — Help Assistant, Owner */
+var PAV={u:{},g:null};
+function pavMode(){var m=lsGet('atx-pav','rgb');return m==='green'||m==='color'?m:'rgb'}
+function pavAnimOn(){return lsGet('atx-pava','1')==='1'&&MO&&LVL!=='off'}
+function applyPav(){var b=document.body,m=pavMode();b.classList.remove('pav-rgb','pav-green','pav-color');b.classList.add('pav-'+m);b.classList.toggle('pav-anim',pavAnimOn())}
+function greenOf(d){var o=new Uint8ClampedArray(d.length);for(var i=0;i<d.length;i+=4){var l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;o[i]=l*.1;o[i+1]=Math.min(255,l*1.625);o[i+2]=l*.1;o[i+3]=255}return o}
+function pavData(big){var k=big?'gb':'gs';if(!PAV[k])PAV[k]=greenOf(big?PIX.big:PIX.data);return PAV[k]}
+function pavUrl(mode,cb){
+  var k=mode==='green'?'g':'c';
+  if(PAV.u[k]){cb(PAV.u[k]);return}
+  var pq=PAV['q'+k]=PAV['q'+k]||[];pq.push(cb);if(pq.length>1)return;
+  function done(u){PAV.u[k]=u;PAV['q'+k]=[];pq.forEach(function(f){f(u)})}
+  pixLoad(function(){
+    var cv=document.createElement('canvas'),n=12;cv.width=56*n;cv.height=70*n;
+    var g=cv.getContext('2d'),dd=mode==='green'?pavData(false):PIX.data,t=document.createElement('canvas');t.width=56;t.height=70;
+    var im=t.getContext('2d').createImageData(56,70);im.data.set(dd);t.getContext('2d').putImageData(im,0,0);
+    g.fillStyle='#0a0c10';g.fillRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=true;g.globalAlpha=.55;g.drawImage(t,0,0,cv.width,cv.height);g.globalAlpha=1;
+    termDraw(g,dd,56,70,n,n,12.5,null);
+    if(cv.toBlob&&window.URL&&URL.createObjectURL)cv.toBlob(function(bl){done(bl?URL.createObjectURL(bl):cv.toDataURL('image/png'))},'image/png');else done(cv.toDataURL('image/png'))});
+}
+function pavPaint(el){pavUrl(pavMode(),function(u){el.style.backgroundImage='url('+u+')'})}
+function pavRepaint(){$$('.rjav.rjd').forEach(pavPaint)}
+function rajAv(px,cls){return '<span class="rjav'+(cls?' '+cls:'')+'" data-rj style="--s:'+px+'px" role="img" aria-label="Raj Dev portrait" title="Tap to zoom"></span>'}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.rjav');if(a){e.preventDefault();sfx('tap');termOpen()}});
+(function(){var q=0;new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=0;$$('[data-rj]:not(.rjd)').forEach(function(h){h.classList.add('rjd');pavPaint(h)})})}).observe(document.body,{childList:true,subtree:true})})();
+applyPav();
 function ownerCard(){
   var o=OWNER||{},nm=o.name||'Raj Dev',tg=o.telegram||'raj_dev_01';
   return '<div class="pixf"><div class="pix" data-pix></div><div class="pxt"><small>MADE BY</small><b>'+esc(nm)+'</b><span>Full-stack developer &amp; teacher · Lumding, Assam</span><span class="pxl"><a href="https://t.me/'+esc(tg)+'" target="_blank" rel="noopener">✈️ @'+esc(tg)+'</a><a href="https://github.com/rajdev1009" target="_blank" rel="noopener">GitHub</a></span><i>Hover = RAJ DEV code · Click = terminal ✦</i></div></div>';

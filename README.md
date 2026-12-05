@@ -439,3 +439,7 @@ Pixel-art photo (resolves from big pixels). Hover = coloured terminal-ASCII port
 
 ### Startup banner (deploy logs / terminal)
 `banner.go` prints the RAJ DEV letter portrait (letters R A J D E V only) when the server starts, so it appears in Koyeb deploy logs and in a local terminal. Plain text in logs by default; full colour automatically in a real terminal, or force with `BANNER_COLOR=1`. Disable with `BANNER=0`.
+
+## Portrait avatar (RAJ letters)
+The owner portrait is now a profile picture in: Help Assistant (header, every bot bubble, menu link), Contact Owner (avatar) and owner/AI reply bubbles. Small = looks like the photo; zoom in or tap = the letters R-A-J-D-E-V (tap opens the terminal viewer).
+Menu (⋮) → Look → **Portrait**: RGB (colour-cycling glow) / Green (green only) / Colour, plus **Portrait glow On/Off**. Stored per device (`atx-pav`, `atx-pava`); animation is auto-off with reduced motion, Data Saver/2G or Effects: Off. The Help Assistant link needs `GEMINI_API_KEY` (AIKEY).
