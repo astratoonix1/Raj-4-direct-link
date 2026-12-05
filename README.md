@@ -82,8 +82,8 @@ Sab files repo ke **root** mein rakho (koi subfolder nahi):
 | `OWNER_TELEGRAM` | optional | Telegram username (bina @), "Telegram par milo" button ke liye |
 | `PREMIUM` | optional | `on` daalo toh premium system pehli baar se chalu. Khaali = **band** (sab free). Baad mein bot se `/premiumon` / `/premiumoff` se turant badal sakte ho, redeploy nahi chahiye |
 | `PREMIUM_FROM_YEAR` | optional | jaise `2015`: is saal aur uske baad ke saare titles **Premium** (naam ke saal se). Khaali = saal ka rule band |
-| `PLAN_PRICE` | optional | 1 mahine ka rate, default `99`. Plans: 1, 2, 3, 6, 12 mahine (mahine x rate) |
-| `PLANS` | optional | apne plan/discount: `1=99,2=180,6=500,12=900` (mahine=daam) |
+| `PLAN_PRICE` | optional | 1 mahine ka rate. Default `19` (₹19/mahina). Default plans: 15 din ₹10, 1 mahina ₹19, 2 mahine ₹35, 3 mahine ₹49 |
+| `PLANS` | optional | apne plan/discount: `15d=10,1=19,2=35,3=49` (mahine ya `15d` din = daam). Ye set hai to default plans ki jagah ye chalenge |
 | `PAY_QR_URL` | optional | payment QR image ka seedha link |
 | `PAY_UPI_ID` | optional | UPI ID (site par copy button ke saath) |
 | `WHATSAPP_URL` | optional | WhatsApp group ka invite link (`https://chat.whatsapp.com/...`). Home, title page aur login page par banner dikhta hai (English / हिंदी / বাংলা). Khaali ho toh banner nahi dikhta |
@@ -432,4 +432,4 @@ Service worker v2 (`pwa.go`): posters/images cache-first (up to 500), `/api/home
 **Admin bot (`media.go`)** — `/intro`, `/recap`, `/chapters`, `/subup` (reply to an .srt/.vtt file), `/subtr` (Gemini translate), `/marks`. Data via `/api/media/<file id>`.
 
 ### FX layer (menu → Look → Effects: Off / Normal / Max)
-Max: cursor/touch trail, spotlight reveal on home. Normal+: parallax + scroll-linked hero, glitch hero transition, title text decode, magnetic buttons, card→title shared-element morph (View Transitions), holographic foil on premium cards, neon rotating border on plan cards, glitch on locked items, unlock explosion (confetti + shockwave + crown flip) on premium welcome, one-time splash screen per session. Default is Max on capable devices, Normal otherwise; everything is Off for reduced-motion / Data Saver / 2G.
+Max: cursor/touch trail, spotlight reveal on home. Normal+: parallax + scroll-linked hero, glitch hero transition, title text decode, magnetic buttons, card→title shared-element morph (View Transitions), holographic foil on premium cards, neon rotating border on plan cards, glitch on locked items, unlock explosion (confetti + shockwave + crown flip) on premium welcome, one-time splash screen per session. Default is Normal for everyone (user can switch to Max/Off in the menu); everything is Off for reduced-motion / Data Saver / 2G.

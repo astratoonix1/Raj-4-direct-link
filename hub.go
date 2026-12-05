@@ -16,6 +16,7 @@ import (
 	"net/mail"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -134,11 +135,76 @@ func herr(code int, f string, a ...any) *HubErr {
 	return &HubErr{Code: code, Msg: fmt.Sprintf(f, a...)}
 }
 
+// Plan: Months = plan ki "key". Positive = mahine (1,2,3...), negative = din (-15 matlab 15 din).
+// Days = client ke liye poora dinon ka hisaab (kimat/din compare karne ke liye).
 type Plan struct {
 	Months int    `json:"months"`
+	Days   int    `json:"days"`
 	Price  int    `json:"price"`
 	Label  string `json:"label"`
 }
+
+// planDays: key -> din (mahina = 30 din ginte hain sirf kimat ke hisaab ke liye)
+func planDays(key int) int {
+	if key < 0 {
+		return -key
+	}
+	return key * 30
+}
+
+// durEN / durHI: key ko padhne layak naam: 15 days, 1 month, 3 months.
+func durEN(key int) string {
+	switch {
+	case key < 0:
+		return strconv.Itoa(-key) + " days"
+	case key == 1:
+		return "1 month"
+	}
+	return strconv.Itoa(key) + " months"
+}
+
+func durHI(key int) string {
+	if key < 0 {
+		return strconv.Itoa(-key) + " din"
+	}
+	return strconv.Itoa(key) + " mahine"
+}
+
+// parseDur: "15d" / "15 din" -> -15 ; "2" / "2m" -> 2. ok=false agar samajh na aaye.
+func parseDur(s string) (int, bool) {
+	s = strings.ToLower(strings.TrimSpace(s))
+	day := false
+	for _, suf := range []string{"days", "day", "din", "d"} {
+		if strings.HasSuffix(s, suf) {
+			s, day = strings.TrimSpace(strings.TrimSuffix(s, suf)), true
+			break
+		}
+	}
+	if !day {
+		for _, suf := range []string{"months", "month", "mahine", "mahina", "m"} {
+			if strings.HasSuffix(s, suf) {
+				s = strings.TrimSpace(strings.TrimSuffix(s, suf))
+				break
+			}
+		}
+	}
+	n, err := strconv.Atoi(s)
+	if err != nil || n < 1 {
+		return 0, false
+	}
+	if day {
+		if n > 3650 {
+			return 0, false
+		}
+		return -n, true
+	}
+	if n > 120 {
+		return 0, false
+	}
+	return n, true
+}
+
+func validDurKey(k int) bool { return (k >= 1 && k <= 120) || (k <= -1 && k >= -3650) }
 
 type PayReq struct {
 	ID      string    `json:"id"`
@@ -1499,7 +1565,11 @@ func (h *Hub) grantLocked(u *User, months int) time.Time {
 	if u.PremiumUntil.After(base) {
 		base = u.PremiumUntil
 	}
-	u.PremiumUntil = base.AddDate(0, months, 0)
+	if months < 0 {
+		u.PremiumUntil = base.AddDate(0, 0, -months)
+	} else {
+		u.PremiumUntil = base.AddDate(0, months, 0)
+	}
 	h.put(cUsers, u.ID, u)
 	return u.PremiumUntil
 }
@@ -1653,8 +1723,8 @@ func (h *Hub) PaymentsOf(uid string) []*PayReq {
 }
 
 func (h *Hub) Grant(uid string, months int) (time.Time, error) {
-	if months < 1 || months > 120 {
-		return time.Time{}, herr(400, "Mahine 1 se 120 ke beech likho.")
+	if !validDurKey(months) {
+		return time.Time{}, herr(400, "Mahine 1 se 120 ke beech likho (ya din, jaise 15d).")
 	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -1712,8 +1782,8 @@ func newCode() string {
 }
 
 func (h *Hub) GenCodes(months, n int) ([]string, error) {
-	if months < 1 || months > 120 || n < 1 || n > 50 {
-		return nil, herr(400, "Mahine 1-120 aur gintI 1-50 rakho.")
+	if !validDurKey(months) || n < 1 || n > 50 {
+		return nil, herr(400, "Mahine 1-120 (ya din jaise 15d) aur ginti 1-50 rakho.")
 	}
 	h.mu.Lock()
 	defer h.mu.Unlock()

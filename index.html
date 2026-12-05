@@ -1026,7 +1026,7 @@ function renderAdmin(){
         tile(u.premium_active,'Premium active')+tile(u.vip,'VIP (lifetime '+u.lifetime+')')+tile(m.pending_n,'Pending payments',m.pending_n>0)+tile(r.pending_n,'Pending requests',r.pending_n>0)+tile(money(m.today),'Kamai aaj')+tile(money(m.last_30d),'Kamai 30 din')+tile(money(m.total),'Kamai total ('+m.paid+' payment)')+'</div>';
       h+='<div class="grid2"><div class="card"><h3>Naye users (14 din)</h3><div class="bars">'+u.per_day.map(function(x){return '<i style="height:'+Math.max(3,Math.round(x.signups/mx*100))+'%"><em>'+(x.signups||'')+'</em></i>'}).join('')+'</div><div class="lbl"><span>'+esc(u.per_day[0].day.slice(5))+'</span><span>'+esc(u.per_day[13].day.slice(5))+'</span></div></div>'+
         '<div class="card"><h3>🔥 Top 10 titles</h3><div class="none" style="margin:-4px 0 8px">👁 = kul baar play · 👤 = alag-alag log (unique, naye data se)</div>'+rows(l.top,function(t){return '<tr><td><a href="#/t/'+encodeURIComponent(t.key)+'">'+esc(t.title)+'</a></td><td>'+t.views+' 👁 · '+(t.uniq||0)+' 👤</td></tr>'},'Abhi koi title nahi')+'</div></div>';
-      h+='<div class="grid2"><div class="card"><h3>💳 Pending payments</h3>'+rows(m.pending,function(p){return '<tr><td>'+esc(p.name)+' · '+p.months+' mahina · UTR '+esc(p.utr)+'</td><td>'+money(p.amount)+'</td></tr>'},'Koi nahi ✅')+(m.pending_n?'<div class="none" style="margin-top:8px">Approve / reject: Telegram bot mein /payments</div>':'')+'</div>'+
+      h+='<div class="grid2"><div class="card"><h3>💳 Pending payments</h3>'+rows(m.pending,function(p){return '<tr><td>'+esc(p.name)+' · '+esc(p.dur||(p.months+' months'))+' · UTR '+esc(p.utr)+'</td><td>'+money(p.amount)+'</td></tr>'},'Koi nahi ✅')+(m.pending_n?'<div class="none" style="margin-top:8px">Approve / reject: Telegram bot mein /payments</div>':'')+'</div>'+
         '<div class="card"><h3>🎬 Pending requests</h3>'+rows(r.pending,function(q){return '<tr><td>'+esc(q.name)+' ('+esc(q.kind)+') — '+esc(q.user||'Guest')+'</td><td>#'+esc(q.id)+'</td></tr>'},'Koi nahi ✅')+'</div></div>';
       h+='<div class="grid2"><div class="card"><h3>🆕 Latest signups</h3>'+rows(u.recent,function(x){return '<tr><td>'+esc(x.name)+'<br><span style="color:var(--mut)">'+esc(x.email)+'</span></td><td>'+esc(x.status)+'<br>'+fmtT(Date.parse(x.t))+'</td></tr>'},'Koi nahi')+'</div>'+
         '<div class="card"><h3>📚 Library</h3><table><tr><td>Titles</td><td>'+l.titles+'</td></tr><tr><td>Files</td><td>'+l.files+'</td></tr><tr><td>Total size</td><td>'+gb(l.bytes)+'</td></tr>'+Object.keys(l.cats).sort().map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+l.cats[k]+'</td></tr>'}).join('')+'</table>'+
@@ -1160,6 +1160,7 @@ function fxStars(){var c=fxCanvas(true),ps=[],i;for(i=0;i<42;i++)ps.push({x:Math
   fxLoop(c,2400,function(dt,x,W,H){var s=dt/1100;if(s<1.2){var gx=-W*.3+s*W*1.6,g=x.createLinearGradient(gx-120,0,gx+120,H*.4);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,230,140,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
     ps.forEach(function(p){p.x-=p.v*.5;p.y+=p.v;p.rot+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=Math.max(0,1-Math.max(0,dt-1800)/600);x.fillStyle='#ffe27a';x.shadowColor='#f5c542';x.shadowBlur=12;star(x,p.r);x.restore()})})}
 var FX=[function(){burst()},fxCoins,fxFire,fxRings,fxStars];
+function durTxt(k){return k<0?(-k)+' days':k===1?'1 month':k+' months'}
 function premFx(){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return}catch(e){}var i;try{i=(+localStorage.getItem('atx-fx')||0)%FX.length;localStorage.setItem('atx-fx',String((i+1)%FX.length))}catch(e){i=(FXI++)%FX.length}try{FX[i]()}catch(e){}}
 function goPremium(){premFx();setTimeout(function(){if(location.hash==='#/premium')route();else location.hash='#/premium'},750)}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-prem]');if(!a)return;e.preventDefault();var m=$('#mmenu');if(m)m.classList.remove('show');goPremium()});
@@ -1173,7 +1174,7 @@ function renderPremium(){
   function paint(d){
     lastD=d;
     if(d.me){ME=d.me;paintProfile()}
-    var plans=d.plans||[],base=plans.length?plans[0].price/plans[0].months:0,active=isPrem(),h='';
+    var plans=d.plans||[],base=plans.length?plans[0].price/(plans[0].days||plans[0].months*30):0,active=isPrem(),h='';
     var sp='';for(var i=0;i<16;i++)sp+='<i style="left:'+Math.round(Math.random()*100)+'%;top:'+Math.round(Math.random()*100)+'%;animation-delay:'+(Math.random()*3).toFixed(2)+'s"></i>';
     h+='<div class="phero"><div class="sparks">'+sp+'</div><div class="pcrown">'+CROWN+'</div><h1 class="shine">Premium</h1><p>'+(d.from_year?esc(String(d.from_year))+' and all later courses':'Unlock all premium courses')+'</p></div>';
     h+=active?'<div class="pstat on">👑 Premium is active — '+(!ME.until||Date.parse(ME.until)-Date.now()>3e10?'<b>lifetime</b> — no expiry.':'valid until <b>'+fmtD(ME.until)+'</b> ('+Math.max(0,Math.ceil((Date.parse(ME.until)-Date.now())/864e5))+' days left). You can extend it anytime.')+'</div>':'<div class="pstat">'+(ME?'You are on the free plan.':'Sign in first to get Premium.')+'</div>';
@@ -1184,19 +1185,19 @@ function renderPremium(){
     function etaTxt(m){return !m?'a few hours':m<60?'about '+Math.max(5,Math.round(m/5)*5)+' minutes':'about '+Math.round(m/60)+' hour'+(Math.round(m/60)>1?'s':'')}
     function agoTxt(s){var m=Math.max(0,Math.round((Date.now()-Date.parse(s))/6e4));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
     if(ME&&pend.length){var pp=pend[0];
-      h+='<div class="pst"><div class="pst-h"><span class="pst-t">⏳ Payment under review</span><span class="pst-a">'+pp.months+(pp.months===1?' month':' months')+' · ₹'+pp.amount+'</span></div>'+
+      h+='<div class="pst"><div class="pst-h"><span class="pst-t">⏳ Payment under review</span><span class="pst-a">'+durTxt(pp.months)+' · ₹'+pp.amount+'</span></div>'+
         '<ol class="steps"><li class="done"><i>✓</i><div><b>Payment submitted</b><span>'+agoTxt(pp.created)+' · UTR '+esc(pp.utr)+'</span></div></li>'+
         '<li class="cur"><i></i><div><b>Verifying your UTR</b><span>The owner is matching it with the payment received</span></div></li>'+
         '<li><i></i><div><b>Premium activated</b><span>You will get a 🔔 notification and this page updates by itself</span></div></li></ol>'+
         '<p class="pst-n">Payments are usually verified in <b>'+etaTxt(d.pay_eta)+'</b>. <b>No need to message the owner</b> — we will tell you here the moment it is done.'+(pend.length>1?' ('+pend.length+' payments are waiting.)':'')+'</p></div>'}
     else if(ME&&lastDone&&lastDone.status==='approved'&&Date.now()-Date.parse(lastDone.done)<864e5&&active)
-      h+='<div class="pst ok"><div class="pst-h"><span class="pst-t">✅ Payment verified</span><span class="pst-a">'+lastDone.months+(lastDone.months===1?' month':' months')+' · ₹'+lastDone.amount+'</span></div><p class="pst-n">Thank you! Your Premium is active. Enjoy all premium courses.</p></div>';
+      h+='<div class="pst ok"><div class="pst-h"><span class="pst-t">✅ Payment verified</span><span class="pst-a">'+durTxt(lastDone.months)+' · ₹'+lastDone.amount+'</span></div><p class="pst-n">Thank you! Your Premium is active. Enjoy all premium courses.</p></div>';
     else if(ME&&lastDone&&lastDone.status==='rejected'&&Date.now()-Date.parse(lastDone.done)<1728e5&&!active)
       h+='<div class="pst bad"><div class="pst-h"><span class="pst-t">❌ We could not verify UTR '+esc(lastDone.utr)+'</span></div><p class="pst-n">Please check the Transaction ID in your payment app and submit it again below. If you are sure you paid, message the owner with a screenshot.</p></div>';
     var TR=d.trial||{};
     if(TR.on&&!active&&(!ME||TR.ok))h+='<div class="trial"><div class="tt">🎁 <b>'+TR.days+'-day FREE Premium trial</b></div><div class="ts">Try Premium first and pick a plan only if you like it. One trial per account and device.</div>'+(ME?'<button class="btn gold wide" id="trb" type="button">🎁 Start free trial</button>':'<button class="btn gold wide" id="trl" type="button">Sign in to get the free trial</button>')+'</div>';
-    h+='<div class="plans">'+plans.map(function(p,i){var pm=Math.round(p.price/p.months),sv=base?Math.round((1-(p.price/p.months)/base)*100):0;
-      return '<button class="plan'+(sel===p.months?' sel':'')+'" data-m="'+p.months+'">'+(sv>0&&i===plans.length-1?'<em>BEST VALUE</em>':(sv>0?'<em class="s">Save '+sv+'%</em>':''))+'<span class="pl">'+esc(p.label)+'</span><b>₹'+p.price+'</b><span class="pm">₹'+pm+'/month</span></button>'}).join('')+'</div>';
+    h+='<div class="plans">'+plans.map(function(p,i){var dd=p.days||p.months*30,pm=Math.round(p.price/dd*30),sv=base?Math.round((1-(p.price/dd)/base)*100):0;
+      return '<button class="plan'+(sel===p.months?' sel':'')+'" data-m="'+p.months+'">'+(sv>0&&i===plans.length-1?'<em>BEST VALUE</em>':(sv>0?'<em class="s">Save '+sv+'%</em>':''))+'<span class="pl">'+esc(p.label)+'</span><b>₹'+p.price+'</b><span class="pm">'+(dd<30?'Try it out':'₹'+pm+'/month')+'</span></button>'}).join('')+'</div>';
     var P=plans.filter(function(p){return p.months===sel})[0];
     if(P&&ME&&pend.length&&!showMore)h+='<button class="pclear" type="button" id="pmore">Paid for another plan? Add another payment</button>';
     else if(P&&ME){
@@ -1210,7 +1211,7 @@ function renderPremium(){
       h+='<div class="paybox"><h3>🎟 Redeem code</h3><form id="rf2" class="rrow"><input id="rc" placeholder="AST-XXXX-XXXX" maxlength="20" autocomplete="off" required><button class="btn gold" type="submit">Redeem</button></form><div class="err" id="er2"></div></div>';
       var pays=d.pays||[];
       if(pays.length)h+='<h3>My payments</h3><div class="rlist">'+pays.map(function(p){var s={pending:['⏳','Under review'],approved:['✅','Approved'],rejected:['❌','Reject']}[p.status]||['',''];
-        return '<div class="rq"><div><b>'+p.months+(p.months===1?' month':' months')+' — ₹'+p.amount+'</b><span>UTR '+esc(p.utr)+' · '+fmtT(p.created)+'</span></div><span style="display:flex;align-items:center"><em class="'+(p.status==='approved'?'added':p.status==='rejected'?'rejected':'working')+'">'+s[0]+' '+s[1]+'</em>'+(p.status!=='pending'?'<button class="pdel" type="button" data-pd="'+esc(p.id)+'" aria-label="Remove" title="Remove from list">✕</button>':'')+'</span></div>'}).join('')+'</div>'+(pays.some(function(p){return p.status!=='pending'})?'<button class="pclear" type="button" id="pclr">🗑 Clear old payments</button>':'');
+        return '<div class="rq"><div><b>'+durTxt(p.months)+' — ₹'+p.amount+'</b><span>UTR '+esc(p.utr)+' · '+fmtT(p.created)+'</span></div><span style="display:flex;align-items:center"><em class="'+(p.status==='approved'?'added':p.status==='rejected'?'rejected':'working')+'">'+s[0]+' '+s[1]+'</em>'+(p.status!=='pending'?'<button class="pdel" type="button" data-pd="'+esc(p.id)+'" aria-label="Remove" title="Remove from list">✕</button>':'')+'</span></div>'}).join('')+'</div>'+(pays.some(function(p){return p.status!=='pending'})?'<button class="pclear" type="button" id="pclr">🗑 Clear old payments</button>':'');
     }
     h+='<p class="sub" style="margin-top:22px">Having a problem? <a href="#/contact" style="color:#f5c542;text-decoration:underline">Message the owner</a></p>';
     var box=$('.prem');if(!box)return;box.innerHTML=h;
@@ -1703,7 +1704,7 @@ document.addEventListener('click',function(e){
   e.preventDefault();goWatch(a.getAttribute('href'))
 });
 /* ===== FX layer (A: trail, spotlight, parallax, glitch, decode, magnetic, morph | B: foil, unlock blast, splash) ===== */
-var LVL=(function(){var l=lsGet('atx-lvl','');if(l!=='off'&&l!=='normal'&&l!=='max'){var cap=(navigator.hardwareConcurrency||4)>=6&&(navigator.deviceMemory===undefined||navigator.deviceMemory>=4);l=cap?'max':'normal'}return MO?l:'off'})();
+var LVL=(function(){var l=lsGet('atx-lvl','');if(l!=='off'&&l!=='normal'&&l!=='max')l='normal';return MO?l:'off'})();
 var FXN=LVL!=='off',FXM=LVL==='max';
 document.documentElement.classList.add('fx-'+LVL);
 var FINE=false;try{FINE=matchMedia('(hover:hover) and (pointer:fine)').matches}catch(e){}

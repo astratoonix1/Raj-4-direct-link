@@ -210,8 +210,8 @@ func payKeyboard(id string) *tgbotapi.InlineKeyboardMarkup {
 
 func payText(p *PayReq) string {
 	st := map[string]string{"pending": "⏳ check karna baaki", "approved": "✅ Approved", "rejected": "❌ Rejected"}[p.Status]
-	return fmt.Sprintf("💳 Premium payment #%s\n👤 %s (%s)\n📦 %d mahine — ₹%d\n🔢 UTR: %s\n🕒 %s\nStatus: %s",
-		p.ID, p.Name, p.Email, p.Months, p.Amount, p.UTR, p.Created.Format("02 Jan 15:04"), st)
+	return fmt.Sprintf("💳 Premium payment #%s\n👤 %s (%s)\n📦 %s — ₹%d\n🔢 UTR: %s\n🕒 %s\nStatus: %s",
+		p.ID, p.Name, p.Email, durHI(p.Months), p.Amount, p.UTR, p.Created.Format("02 Jan 15:04"), st)
 }
 
 func (a *App) notifyPayment(p *PayReq) {
@@ -232,13 +232,13 @@ func (a *App) premiumCommand(m *tgbotapi.Message, arg string) bool {
 		f := strings.Fields(arg)
 		months, n := 0, 1
 		if len(f) > 0 {
-			months, _ = strconv.Atoi(f[0])
+			months, _ = parseDur(f[0])
 		}
 		if len(f) > 1 {
 			n, _ = strconv.Atoi(f[1])
 		}
 		if months == 0 {
-			a.send(chat, "Aise likho: /code <mahine> [kitne code]\nJaise: /code 1 5")
+			a.send(chat, "Aise likho: /code <mahine ya din> [kitne code]\nJaise: /code 1 5  ya  /code 15d 5 (15 din ka)")
 			return true
 		}
 		codes, err := a.hub.GenCodes(months, n)
@@ -246,7 +246,7 @@ func (a *App) premiumCommand(m *tgbotapi.Message, arg string) bool {
 			a.send(chat, "❌ "+err.Error())
 			return true
 		}
-		a.send(chat, fmt.Sprintf("🎟 %d code (%d mahine ka har ek, ek hi baar chalega):\n\n%s", len(codes), months, strings.Join(codes, "\n")))
+		a.send(chat, fmt.Sprintf("🎟 %d code (%s ka har ek, ek hi baar chalega):\n\n%s", len(codes), durHI(months), strings.Join(codes, "\n")))
 	case "codes":
 		cs := a.hub.UnusedCodes()
 		if len(cs) == 0 {
@@ -256,7 +256,7 @@ func (a *App) premiumCommand(m *tgbotapi.Message, arg string) bool {
 		var b strings.Builder
 		fmt.Fprintf(&b, "🎟 Unused codes: %d\n\n", len(cs))
 		for _, c := range cs {
-			fmt.Fprintf(&b, "%s — %d mahine\n", c.Code, c.Months)
+			fmt.Fprintf(&b, "%s — %s\n", c.Code, durHI(c.Months))
 		}
 		a.send(chat, b.String())
 	case "subs":
@@ -274,11 +274,11 @@ func (a *App) premiumCommand(m *tgbotapi.Message, arg string) bool {
 	case "grant":
 		f := strings.Fields(arg)
 		if len(f) != 2 {
-			a.send(chat, "Aise likho: /grant <email ya id> <mahine>")
+			a.send(chat, "Aise likho: /grant <email ya id> <mahine ya din>\nJaise: /grant a@gmail.com 2  ya  /grant a@gmail.com 15d")
 			return true
 		}
 		u := findUser(f[0])
-		months, _ := strconv.Atoi(f[1])
+		months, _ := parseDur(f[1])
 		if u == nil {
 			a.send(chat, "❌ Aisa user nahi mila.")
 			return true

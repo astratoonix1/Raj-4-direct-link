@@ -228,7 +228,7 @@ func loadConfig() (*Config, error) {
 	case "1", "true", "on", "yes":
 		cfg.PremiumOn = true
 	}
-	cfg.Plans = parsePlans(os.Getenv("PLANS"), envInt("PLAN_PRICE", 99))
+	cfg.Plans = parsePlans(os.Getenv("PLANS"), envInt("PLAN_PRICE", 19))
 	cfg.OwnerName = strings.TrimSpace(os.Getenv("OWNER_NAME"))
 	if cfg.OwnerName == "" {
 		cfg.OwnerName = "Raj Dev"
@@ -1793,36 +1793,4 @@ func main() {
 			}
 		}
 	}
-}
-
-// parsePlans: "1=99,2=190,6=500" ya khaali (tab mahine * base price: 1,2,3,6,12 mahine).
-func parsePlans(env string, base int) []Plan {
-	if base <= 0 {
-		base = 99
-	}
-	label := func(m int) string {
-		if m == 1 {
-			return "1 Month"
-		}
-		return strconv.Itoa(m) + " Months"
-	}
-	var out []Plan
-	for _, part := range strings.Split(env, ",") {
-		kv := strings.SplitN(strings.TrimSpace(part), "=", 2)
-		if len(kv) != 2 {
-			continue
-		}
-		m, e1 := strconv.Atoi(strings.TrimSpace(kv[0]))
-		p, e2 := strconv.Atoi(strings.TrimSpace(kv[1]))
-		if e1 == nil && e2 == nil && m > 0 && m <= 120 && p > 0 {
-			out = append(out, Plan{Months: m, Price: p, Label: label(m)})
-		}
-	}
-	if len(out) == 0 {
-		for _, m := range []int{1, 2, 3, 6, 12} {
-			out = append(out, Plan{Months: m, Price: m * base, Label: label(m)})
-		}
-	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Months < out[j].Months })
-	return out
 }

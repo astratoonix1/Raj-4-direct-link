@@ -61,9 +61,9 @@ User ke message ko Reply karo → jawab site par dikhta hai.`},
 /trial — free trial ka haal (/trial on, /trial off, /trial <din>) — har account/device ko ek baar
 /premium <file id> on|off|auto — ek title hamesha premium / hamesha free / saal ke rule par
 /premiumlist — premium titles ki list
-/code <mahine> [kitne] — redeem code banao, jaise /code 1 5
+/code <mahine ya din> [kitne] — redeem code, jaise /code 1 5 ya /code 15d 5
 /codes — unused codes, /subs — premium users
-/grant <email ya id> <mahine> — seedha premium do
+/grant <email ya id> <mahine ya din> — seedha premium, jaise /grant a@gmail.com 15d
 /revoke <email ya id> — premium hatao
 /payments — pending payments (✅ Approve / ❌ Reject)`},
 	{"vip", "🔵 VIP & Tick", `🔵 VIP & BLUE TICK

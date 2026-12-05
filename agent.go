@@ -587,7 +587,7 @@ func (a *Accounts) runTool(name string, args map[string]any) (string, error) {
 	case "list_pending_payments":
 		var out []string
 		for _, p := range h.PendingPayments() {
-			out = append(out, fmt.Sprintf("id=%s %s months=%d amount=%d utr=%s", p.ID, p.Name, p.Months, p.Amount, p.UTR))
+			out = append(out, fmt.Sprintf("id=%s %s plan=%s amount=%d utr=%s", p.ID, p.Name, durEN(p.Months), p.Amount, p.UTR))
 		}
 		if len(out) == 0 {
 			return "koi pending payment nahi", nil

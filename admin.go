@@ -129,7 +129,7 @@ func (a *Accounts) dashboard() map[string]any {
 		if i >= 6 {
 			break
 		}
-		pays = append(pays, map[string]any{"id": p.ID, "name": p.Name, "amount": p.Amount, "months": p.Months, "utr": p.UTR, "t": p.Created})
+		pays = append(pays, map[string]any{"id": p.ID, "name": p.Name, "amount": p.Amount, "months": p.Months, "dur": durEN(p.Months), "utr": p.UTR, "t": p.Created})
 	}
 	reqs := []map[string]any{}
 	pr := h.PendingRequests()
