@@ -1743,6 +1743,7 @@ func main() {
 		logger.Info("users loaded", zap.Int("users", n), zap.Int("blocked", b), zap.Bool("email", mailer.Enabled()))
 	}
 
+	startKeepAlive(ctx)
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
 		Handler:           app.routes(),
