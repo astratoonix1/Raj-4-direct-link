@@ -422,7 +422,11 @@ html[data-mode=light] #spot{display:none}
 .pix::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);pointer-events:none;opacity:.5}
 .pxt{display:flex;flex-direction:column;gap:3px;max-width:260px}
 .pxt small{font-size:.68rem;letter-spacing:.2em;color:var(--mut)}
-.pxt b{font-size:1.15rem;color:var(--text)}
+.pxt b{font-size:1.25rem;color:var(--text);letter-spacing:.04em}
+.pxt b.rgbn{animation:rgbn 6s linear infinite}
+body:not(.pav-anim) .pxt b.rgbn{animation:none;text-shadow:0 0 10px rgba(80,255,150,.5)}
+@keyframes rgbn{0%,100%{text-shadow:0 0 8px rgba(255,70,70,.65),0 0 18px rgba(255,70,70,.3)}33%{text-shadow:0 0 8px rgba(70,255,120,.65),0 0 18px rgba(70,255,120,.3)}66%{text-shadow:0 0 8px rgba(80,140,255,.65),0 0 18px rgba(80,140,255,.3)}}
+.rjav.big{border-radius:16px}
 .pxt span{font-size:.82rem;color:var(--mut)}
 .pxt .pxl{display:flex;gap:12px;margin-top:4px}
 .pxt a{color:var(--red);font-weight:700}
@@ -1661,7 +1665,7 @@ function settingsMenu(){
       '<div class="thm" id="sacc">'+THEMES.map(function(t){return '<i data-c="'+t[0]+'" style="background:'+t[0]+'" class="'+((acc||'#E50914').toLowerCase()===t[0].toLowerCase()?'on':'')+'"></i>'}).join('')+'<label class="cpk" title="Custom colour"><input type="color" id="scol" value="'+(acc||'#E50914')+'">＋</label></div>'+
       '<button type="button" id="ssfx">'+(sfxOn()?'🔊 Sounds: On':'🔇 Sounds: Off')+'</button>'+
       '<button type="button" id="sfxl">✨ Effects: '+({off:'Off',normal:'Normal',max:'Max'}[LVL])+'</button>'+
-      '<div class="sl msetp">🖼 Portrait</div><div class="seg" id="spav">'+[['rgb','RGB'],['green','Green'],['color','Colour']].map(function(m){return '<button type="button" data-p="'+m[0]+'" class="'+(m[0]===pavMode()?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div>'+
+      '<div class="sl msetp">🖼 Portrait</div><div class="seg" id="spav">'+[['green','Green'],['rgb','RGB'],['color','Colour']].map(function(m){return '<button type="button" data-p="'+m[0]+'" class="'+(m[0]===pavMode()?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div>'+
       '<button type="button" id="spva">'+(lsGet('atx-pava','1')==='1'?'💡 Portrait glow: On':'💡 Portrait glow: Off')+'</button>'+
       '<button type="button" id="sint">'+(lsGet('atx-intro','1')==='1'?'🎬 Play intro: On':'🎬 Play intro: Off')+'</button>';
   }
@@ -1911,10 +1915,10 @@ function pixMount(host){
 (function(){var q=0;new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=0;var hs=$$('[data-pix]:not(.pxd)');if(hs.length)pixLoad(function(){hs.forEach(function(h){if(!h.classList.contains('pxd'))pixMount(h)})})})}).observe(app,{childList:true,subtree:true})})();
 /* portrait avatar (RAJ letters) — Help Assistant, Owner */
 var PAV={u:{},g:null};
-function pavMode(){var m=lsGet('atx-pav','rgb');return m==='green'||m==='color'?m:'rgb'}
+function pavMode(){var m=lsGet('atx-pav','green');return m==='green'||m==='color'?m:'rgb'}
 function pavAnimOn(){return lsGet('atx-pava','1')==='1'&&MO&&LVL!=='off'}
 function applyPav(){var b=document.body,m=pavMode();b.classList.remove('pav-rgb','pav-green','pav-color');b.classList.add('pav-'+m);b.classList.toggle('pav-anim',pavAnimOn())}
-function greenOf(d){var o=new Uint8ClampedArray(d.length);for(var i=0;i<d.length;i+=4){var l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;o[i]=l*.1;o[i+1]=Math.min(255,l*1.625);o[i+2]=l*.1;o[i+3]=255}return o}
+function greenOf(d){var o=new Uint8ClampedArray(d.length);for(var i=0;i<d.length;i+=4){var l=255*Math.pow((d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255,.9);l=Math.max(0,Math.min(255,(l-40)*1.9+40));o[i]=l*.1;o[i+1]=Math.min(255,l*1.625);o[i+2]=l*.1;o[i+3]=255}return o}
 function pavData(big){var k=big?'gb':'gs';if(!PAV[k])PAV[k]=greenOf(big?PIX.big:PIX.data);return PAV[k]}
 function pavUrl(mode,cb){
   var k=mode==='green'?'g':'c';
@@ -1925,7 +1929,7 @@ function pavUrl(mode,cb){
     var cv=document.createElement('canvas'),n=12;cv.width=56*n;cv.height=70*n;
     var g=cv.getContext('2d'),dd=mode==='green'?pavData(false):PIX.data,t=document.createElement('canvas');t.width=56;t.height=70;
     var im=t.getContext('2d').createImageData(56,70);im.data.set(dd);t.getContext('2d').putImageData(im,0,0);
-    g.fillStyle='#0a0c10';g.fillRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=true;g.globalAlpha=.55;g.drawImage(t,0,0,cv.width,cv.height);g.globalAlpha=1;
+    g.fillStyle='#0a0c10';g.fillRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=true;g.globalAlpha=0;g.drawImage(t,0,0,cv.width,cv.height);g.globalAlpha=1;
     termDraw(g,dd,56,70,n,n,12.5,null);
     if(cv.toBlob&&window.URL&&URL.createObjectURL)cv.toBlob(function(bl){done(bl?URL.createObjectURL(bl):cv.toDataURL('image/png'))},'image/png');else done(cv.toDataURL('image/png'))});
 }
@@ -1937,8 +1941,8 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 applyPav();
 document.addEventListener('visibilitychange',function(){document.documentElement.classList.toggle('idle',document.hidden)});
 function ownerCard(){
-  var o=OWNER||{},nm=o.name||'Raj Dev',tg=o.telegram||'raj_dev_01';
-  return '<div class="pixf"><div class="pix" data-pix></div><div class="pxt"><small>MADE BY</small><b>'+esc(nm)+'</b><span>Full-stack developer &amp; teacher · Lumding, Assam</span><span class="pxl"><a href="https://t.me/'+esc(tg)+'" target="_blank" rel="noopener">✈️ @'+esc(tg)+'</a><a href="https://github.com/rajdev1009" target="_blank" rel="noopener">GitHub</a></span><i>Hover = RAJ DEV code · Click = terminal ✦</i></div></div>';
+  var o=OWNER||{},nm=o.name||'Raj Dev';
+  return '<div class="pixf">'+rajAv(190,'big')+'<div class="pxt"><small>MADE BY</small><b class="rgbn">'+esc(nm)+'</b><span>Full-stack developer &amp; teacher</span><i>Tap the portrait to zoom ✦</i></div></div>';
 }
 
 function rv(root){
