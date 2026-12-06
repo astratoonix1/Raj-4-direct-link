@@ -284,6 +284,7 @@ select.sel{background:var(--bg3);color:#fff;border:1px solid var(--line);border-
 .pstat{margin:16px 0;padding:12px 16px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);color:var(--mut)}
 .pstat.on{color:#f5c542;border-color:#f5c542;background:rgba(245,197,66,.1)}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:12px;margin:18px 0}
+@media(max-width:520px){.plans{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.plan{padding:20px 4px 12px}.plan b{font-size:1.45rem}.plan .pl{font-size:.78rem}.plan .pm{font-size:.66rem;text-align:center;line-height:1.3}.plan .pm s{display:block;margin:0}.plan em{font-size:.58rem;padding:3px 7px}}
 .plan{position:relative;background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:22px 10px 16px;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;transition:.2s}
 .plan:hover{transform:translateY(-4px);border-color:#f5c542}
 .plan.sel{border-color:#f5c542;background:rgba(245,197,66,.12);box-shadow:0 0 22px rgba(245,197,66,.35);animation:ppop .35s}
@@ -331,17 +332,17 @@ html[data-mode=amoled] .menu{background:rgba(6,6,8,.98)}
 /* aurora */
 #aur{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.2s}
 html.dyed #aur,html.mo #aur{opacity:1}
-#aur i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.28;background:rgb(var(--dc));transition:background 1.2s ease}
+#aur i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;opacity:.5;background:radial-gradient(circle,rgba(var(--dc),.55) 0,rgba(var(--dc),0) 68%)}
 #aur i:nth-child(1){left:-20vmax;top:-22vmax}
-#aur i:nth-child(2){right:-24vmax;top:20vh;background:var(--red);opacity:.16}
-#aur i:nth-child(3){left:10vw;bottom:-34vmax;opacity:.2}
+#aur i:nth-child(2){right:-24vmax;top:20vh;background:var(--red);opacity:.3;background:radial-gradient(circle,rgba(229,9,20,.4) 0,rgba(229,9,20,0) 68%)}
+#aur i:nth-child(3){left:10vw;bottom:-34vmax;opacity:.38}
 html[data-mode=light] #aur i{opacity:.14}
-.mo #aur i{animation:aurf 26s ease-in-out infinite alternate;will-change:transform}
+.mo #aur i{animation:aurf 26s ease-in-out infinite alternate}
 .mo #aur i:nth-child(2){animation-duration:34s;animation-direction:alternate-reverse}
 .mo #aur i:nth-child(3){animation-duration:40s}
 @keyframes aurf{from{transform:translate(0,0) scale(1)}to{transform:translate(9vw,7vh) scale(1.2)}}
 /* glass */
-.menu,.pst,.plan,.dhero .din .poster,.pnote,.pw-b{backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
+.menu,.pst{backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
 .nav.solid{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 /* neon glow following the pointer + 3D tilt */
 .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(var(--dc),.55),transparent 55%);mix-blend-mode:screen}
@@ -391,7 +392,7 @@ html[data-mode=light] #spot{display:none}
 .card:has(.crown) .crown{box-shadow:0 0 12px rgba(245,197,66,.8)}
 /* neon rotating border on plan cards */
 @property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
-.fx-normal .plan::before,.fx-max .plan::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--ang),#f5c542,#ff3d71,#7c3aed,#22d3ee,#f5c542);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:angs 5s linear infinite}
+.fx-normal .plan.sel::before,.fx-max .plan.sel::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--ang),#f5c542,#ff3d71,#7c3aed,#22d3ee,#f5c542);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:angs 5s linear infinite}
 @keyframes angs{to{--ang:360deg}}
 /* glitch on locked items */
 .fx-normal [data-lk]:hover,.fx-max [data-lk]:hover{animation:glx .36s steps(2,end) 3}
@@ -481,8 +482,11 @@ body.pav-anim.pav-color .rjav{animation:pavc 2.4s ease-in-out infinite}
 @keyframes lkp{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 .mo #app.pgin{animation:pgin .35s ease both}
 @keyframes pgin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.mo .plan{position:relative;overflow:hidden}
-.mo .plan::after{content:"";position:absolute;top:0;left:-70%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-20deg);animation:pshine 4.5s ease-in-out infinite;pointer-events:none}
+.mo .plan{position:relative}
+.mo .plan::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,transparent 38%,rgba(255,255,255,.16) 50%,transparent 62%) 150% 0/300% 100% no-repeat;animation:pshine2 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes pshine2{0%,55%{background-position:150% 0}100%{background-position:-50% 0}}
+.plan .was{color:var(--mut);font-size:.82rem;text-decoration:line-through;text-decoration-color:#ff4d4d;text-decoration-thickness:2px;line-height:1}
+.plan .pm s{color:#8a8a95;text-decoration-color:#ff4d4d;margin-right:4px}
 @keyframes pshine{0%,60%{left:-70%}100%{left:130%}}
 /* premium welcome */
 .pw{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:grid;place-items:center;text-align:center;padding:20px;animation:fi .3s ease}
@@ -501,7 +505,7 @@ body.pav-anim.pav-color .rjav{animation:pavc 2.4s ease-in-out infinite}
 @keyframes ptrs{to{transform:rotate(360deg)}}
 /* festival */
 #fest{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9000;overflow:hidden;contain:paint}
-#fest i{position:absolute;top:-8%;font-style:normal;animation:fall linear infinite;will-change:transform}
+#fest i{position:absolute;top:-8%;font-style:normal;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
 .fbn{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:linear-gradient(135deg,#f5c542,#e55);color:#111;font-weight:800;padding:9px 18px;border-radius:30px;z-index:9001;box-shadow:0 6px 22px rgba(0,0,0,.5);animation:pgin .6s ease both;max-width:90vw;text-align:center}
 .thm{display:flex;gap:10px;padding:8px 16px}.thm i{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent}.thm i.on{border-color:#fff}
@@ -659,6 +663,7 @@ footer{padding:30px var(--pad) 40px;color:var(--mut);font-size:.8rem;border-top:
 .agb textarea{flex:1;resize:none;max-height:120px;border-radius:10px;padding:10px;background:var(--bg2);color:#fff;border:1px solid var(--line);font:inherit}
 .agsug{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .agsug button{background:var(--bg2);border:1px solid var(--line);color:#ddd;border-radius:16px;padding:5px 11px;font-size:.78rem}
+html.idle *,html.idle *::before,html.idle *::after{animation-play-state:paused!important}
 </style>
 </head>
 <body>
@@ -1244,8 +1249,9 @@ function renderPremium(){
       h+='<div class="pst bad"><div class="pst-h"><span class="pst-t">❌ We could not verify UTR '+esc(lastDone.utr)+'</span></div><p class="pst-n">Please check the Transaction ID in your payment app and submit it again below. If you are sure you paid, message the owner with a screenshot.</p></div>';
     var TR=d.trial||{};
     if(TR.on&&!active&&(!ME||TR.ok))h+='<div class="trial"><div class="tt">🎁 <b>'+TR.days+'-day FREE Premium trial</b></div><div class="ts">Try Premium first and pick a plan only if you like it. One trial per account and device.</div>'+(ME?'<button class="btn gold wide" id="trb" type="button">🎁 Start free trial</button>':'<button class="btn gold wide" id="trl" type="button">Sign in to get the free trial</button>')+'</div>';
+    var m1=plans.filter(function(x){return x.months===1})[0],REF=m1?m1.price:0;
     h+='<div class="plans">'+plans.map(function(p,i){var dd=p.days||p.months*30,pm=Math.round(p.price/dd*30),sv=base?Math.round((1-(p.price/dd)/base)*100):0;
-      return '<button class="plan'+(sel===p.months?' sel':'')+'" data-m="'+p.months+'">'+(sv>0&&i===plans.length-1?'<em>BEST VALUE</em>':(sv>0?'<em class="s">Save '+sv+'%</em>':''))+'<span class="pl">'+esc(p.label)+'</span><b>₹'+p.price+'</b><span class="pm">'+(dd<30?'Try it out':'₹'+pm+'/month')+'</span></button>'}).join('')+'</div>';
+      return '<button class="plan'+(sel===p.months?' sel':'')+'" data-m="'+p.months+'">'+(sv>0&&i===plans.length-1?'<em>BEST VALUE</em>':(sv>0?'<em class="s">Save '+sv+'%</em>':''))+'<span class="pl">'+esc(p.label)+'</span><span class="was">₹'+Math.ceil(p.price*1.9/5)*5+'</span><b>₹'+p.price+'</b><span class="pm">'+(dd<30?'Try it out':(REF&&pm<REF?'<s>₹'+REF+'</s>':'')+'₹'+pm+'/month')+'</span></button>'}).join('')+'</div>';
     var P=plans.filter(function(p){return p.months===sel})[0];
     if(P&&ME&&pend.length&&!showMore)h+='<button class="pclear" type="button" id="pmore">Paid for another plan? Add another payment</button>';
     else if(P&&ME){
@@ -1929,6 +1935,7 @@ function rajAv(px,cls){return '<span class="rjav'+(cls?' '+cls:'')+'" data-rj st
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.rjav');if(a){e.preventDefault();sfx('tap');termOpen()}});
 (function(){var q=0;new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=0;$$('[data-rj]:not(.rjd)').forEach(function(h){h.classList.add('rjd');pavPaint(h)})})}).observe(document.body,{childList:true,subtree:true})})();
 applyPav();
+document.addEventListener('visibilitychange',function(){document.documentElement.classList.toggle('idle',document.hidden)});
 function ownerCard(){
   var o=OWNER||{},nm=o.name||'Raj Dev',tg=o.telegram||'raj_dev_01';
   return '<div class="pixf"><div class="pix" data-pix></div><div class="pxt"><small>MADE BY</small><b>'+esc(nm)+'</b><span>Full-stack developer &amp; teacher · Lumding, Assam</span><span class="pxl"><a href="https://t.me/'+esc(tg)+'" target="_blank" rel="noopener">✈️ @'+esc(tg)+'</a><a href="https://github.com/rajdev1009" target="_blank" rel="noopener">GitHub</a></span><i>Hover = RAJ DEV code · Click = terminal ✦</i></div></div>';
@@ -2007,7 +2014,7 @@ christmas:{e:['❄️','🎄','⛄','🎁'],t:'🎄 Merry Christmas! 🎄'}};
 function festival(n){
   var f=FESTS[n];if(!f||!MO||$('#fest'))return;
   var d=document.createElement('div');d.id='fest';var h='';
-  for(var i=0;i<14;i++)h+='<i style="left:'+(Math.random()*90).toFixed(1)+'%;font-size:'+(14+Math.random()*16|0)+'px;animation-duration:'+(9+Math.random()*9).toFixed(1)+'s;animation-delay:-'+(Math.random()*12).toFixed(1)+'s;opacity:.85">'+f.e[i%f.e.length]+'</i>';
+  for(var i=0;i<8;i++)h+='<i style="left:'+(Math.random()*90).toFixed(1)+'%;font-size:'+(14+Math.random()*16|0)+'px;animation-duration:'+(9+Math.random()*9).toFixed(1)+'s;animation-delay:-'+(Math.random()*12).toFixed(1)+'s;opacity:.85">'+f.e[i%f.e.length]+'</i>';
   d.innerHTML=h;document.body.appendChild(d);
   var k='atx-fb:'+n+':'+new Date().toDateString(),sh='';try{sh=sessionStorage.getItem(k)||''}catch(e){}
   if(!sh){try{sessionStorage.setItem(k,'1')}catch(e){}var b=document.createElement('div');b.className='fbn';b.textContent=f.t;document.body.appendChild(b);setTimeout(function(){b.remove()},4500)}
