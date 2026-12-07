@@ -94,6 +94,7 @@ type Msg struct {
 	Text string    `json:"text"`
 	Auto bool      `json:"auto,omitempty"`
 	AI   bool      `json:"ai,omitempty"` // Gemini assistant ka jawab
+	To   string    `json:"to,omitempty"` // team admin ID (khaali = owner)
 	T    time.Time `json:"t"`
 }
 
@@ -1203,6 +1204,13 @@ func (h *Hub) addMsgLocked(who, name, dir, text string, auto bool) *Msg {
 }
 
 func (h *Hub) UserMessage(who, name, email, text, ip string) (*Msg, error) {
+	return h.UserMessageTo(who, name, email, text, ip, "")
+}
+
+func (h *Hub) UserMessageTo(who, name, email, text, ip, to string) (*Msg, error) {
+	if to != "" && h.TeamByID(to) == nil {
+		return nil, herr(404, "This admin is no longer available.")
+	}
 	text = cleanText(text, 1000)
 	if utf8.RuneCountInString(text) < 2 {
 		return nil, herr(400, "The message is empty.")
@@ -1216,6 +1224,10 @@ func (h *Hub) UserMessage(who, name, email, text, ip string) (*Msg, error) {
 	}
 	h.mu.Lock()
 	m := h.addMsgLocked(who, name, "u", text, false)
+	if to != "" {
+		m.To = to
+		h.put(cMsgs, m.ID, m)
+	}
 	h.mu.Unlock()
 	if h.OnUserMsg != nil {
 		go h.OnUserMsg(m, ThreadCode(who), email)
@@ -1241,13 +1253,37 @@ func (h *Hub) AdminReply(code, text string) (*Msg, error) {
 	if !ok {
 		return nil, herr(404, "Ye thread nahi mila.")
 	}
-	return h.addMsgLocked(who, "Owner", "a", text, false), nil
+	m := h.addMsgLocked(who, "Owner", "a", text, false)
+	if l := h.msgs[who]; len(l) > 1 {
+		for i := len(l) - 2; i >= 0; i-- {
+			if l[i].Dir == "u" {
+				if l[i].To != "" {
+					m.To = l[i].To
+					h.put(cMsgs, m.ID, m)
+				}
+				break
+			}
+		}
+	}
+	return m, nil
 }
 
-func (h *Hub) Thread(who string) []*Msg {
+func (h *Hub) Thread(who string) []*Msg { return h.ThreadTo(who, "") }
+
+// ThreadTo: sirf us admin (to) ke saath ki baat; to="" = owner
+func (h *Hub) ThreadTo(who, to string) []*Msg {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	l := h.msgs[who]
+	if to != "" || hasTo(l) {
+		f := make([]*Msg, 0, len(l))
+		for _, m := range l {
+			if m.To == to {
+				f = append(f, m)
+			}
+		}
+		l = f
+	}
 	if len(l) > 100 {
 		l = l[len(l)-100:]
 	}
@@ -1851,4 +1887,13 @@ func (h *Hub) SetPremiumEnabled(on bool) {
 	defer h.mu.Unlock()
 	h.premOn = on
 	h.put(cSettings, "premium", map[string]bool{"on": on})
+}
+
+func hasTo(l []*Msg) bool {
+	for _, m := range l {
+		if m.To != "" {
+			return true
+		}
+	}
+	return false
 }

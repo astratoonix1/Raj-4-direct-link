@@ -507,11 +507,13 @@ func (a *Accounts) Register(mux *http.ServeMux) {
 		writeJSON(w, out)
 	})
 
+	a.teamRoutes(mux)
 	// ---- owner message + inbox ----
 	mux.HandleFunc("/api/contact", func(w http.ResponseWriter, r *http.Request) {
 		var b struct {
 			Name string `json:"name"`
 			Text string `json:"text"`
+			To   string `json:"to"`
 		}
 		if !post(w, r, 4096, &b) {
 			return
@@ -525,7 +527,7 @@ func (a *Accounts) Register(mux *http.ServeMux) {
 		if u != nil {
 			name, email = u.Name, u.Email
 		}
-		if _, err := h.UserMessage(who, name, email, b.Text, clientIP(r)); err != nil {
+		if _, err := h.UserMessageTo(who, name, email, b.Text, clientIP(r), strings.TrimSpace(b.To)); err != nil {
 			fail(w, err)
 			return
 		}
@@ -549,7 +551,7 @@ func (a *Accounts) Register(mux *http.ServeMux) {
 		who, _ := a.who(r)
 		out := map[string]any{"updates": h.Updates(30), "thread": []*Msg{}, "requests": []*Request{}}
 		if who != "" {
-			out["thread"] = h.Thread(who)
+			out["thread"] = h.ThreadTo(who, strings.TrimSpace(r.URL.Query().Get("to")))
 			rs := h.RequestsOf(who)
 			for _, q := range rs {
 				q.Who, q.Email = "", ""
@@ -585,7 +587,7 @@ func fileIDFromPath(p string) (int, bool) {
 func (a *Accounts) GateHandler(next http.Handler) http.Handler {
 	open := func(p string) bool {
 		switch p {
-		case "/", "/healthz", "/api/config", "/api/me", "/api/contact", "/api/inbox", "/api/premium", "/api/help":
+		case "/", "/healthz", "/api/config", "/api/me", "/api/contact", "/api/inbox", "/api/team", "/api/premium", "/api/help":
 			return true
 		}
 		return strings.HasPrefix(p, "/api/auth/") || strings.HasPrefix(p, "/share/") || isPWAPath(p)

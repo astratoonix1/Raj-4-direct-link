@@ -443,3 +443,9 @@ Pixel-art photo (resolves from big pixels). Hover = coloured terminal-ASCII port
 ## Portrait avatar (RAJ letters)
 The owner portrait is now a profile picture in: Help Assistant (header, every bot bubble, menu link), Contact Owner (avatar) and owner/AI reply bubbles. Small = looks like the photo; zoom in or tap = the letters R-A-J-D-E-V (tap opens the terminal viewer).
 Menu (⋮) → Look → **Portrait**: RGB (colour-cycling glow) / Green (green only) / Colour, plus **Portrait glow On/Off**. Stored per device (`atx-pav`, `atx-pava`); animation is auto-off with reduced motion, Data Saver/2G or Effects: Off. The Help Assistant link needs `GEMINI_API_KEY` (AIKEY).
+
+## Team admins (up to 10)
+Owner (an ADMIN_EMAILS account) opens **Contact Owner** → the **👥 Team admins** panel at the top: Name, Gmail, Phone, Age (+ optional Photo URL, Telegram, WhatsApp) → *Add admin*; *Remove* deletes one. Everyone sees the admins as tappable avatars under "Who do you want to message?" (name, photo, Telegram / WhatsApp buttons only — Gmail, phone and age stay private to the owner).
+A message sent to an admin has its own thread (`Msg.To`); the AI answers on that admin's behalf (never pretends to be human; shares the admin's Telegram/WhatsApp if set), and the owner gets the Telegram-bot notification with "→ 👥 Admin <name>". Owner replies from the bot land in the thread of the message they answer.
+API: `GET /api/team`, `POST /api/team/add`, `POST /api/team/remove`; `/api/contact` accepts `to`; `/api/inbox?to=<id>`. Tests: `team_test.go`.
+Chat: AI/owner bubbles no longer collapse (flex-shrink bug); the thread jumps to the newest message, flashes it and scrolls the page to it when a reply arrives; polling is 2s for 30s after you send.

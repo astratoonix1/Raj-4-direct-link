@@ -199,7 +199,9 @@ func (h *Hub) lastOwnerReply(who string) time.Time {
 	return time.Time{}
 }
 
-func (h *Hub) AIReply(who, text string) *Msg {
+func (h *Hub) AIReply(who, text string) *Msg { return h.AIReplyTo(who, text, "") }
+
+func (h *Hub) AIReplyTo(who, text, to string) *Msg {
 	text = cleanText(text, 1500)
 	if text == "" {
 		return nil
@@ -208,6 +210,7 @@ func (h *Hub) AIReply(who, text string) *Msg {
 	defer h.mu.Unlock()
 	m := h.addMsgLocked(who, "AI Assistant", "a", text, false)
 	m.AI = true
+	m.To = to
 	h.put(cMsgs, m.ID, m)
 	return m
 }
@@ -271,7 +274,7 @@ func (a *Accounts) SupportAI(m *Msg) *Msg {
 		return nil
 	}
 	var contents []gContent
-	th := a.hub.Thread(m.Who)
+	th := a.hub.ThreadTo(m.Who, m.To)
 	if len(th) > 10 {
 		th = th[len(th)-10:]
 	}
@@ -291,7 +294,7 @@ func (a *Accounts) SupportAI(m *Msg) *Msg {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	txt, err := a.aiConverse(ctx, a.supportPrompt(m.Who), contents, m.Who, "ai:"+m.Who)
+	txt, err := a.aiConverse(ctx, a.supportPrompt(m.Who)+a.teamPromptLine(a.hub.TeamByID(m.To)), contents, m.Who, "ai:"+m.Who)
 	if err != nil {
 		return nil
 	}
@@ -302,7 +305,7 @@ func (a *Accounts) SupportAI(m *Msg) *Msg {
 	if time.Since(a.hub.lastOwnerReply(m.Who)) < aiTakeover {
 		return nil
 	}
-	return a.hub.AIReply(m.Who, txt)
+	return a.hub.AIReplyTo(m.Who, txt, m.To)
 }
 
 // ---------- AI ke liye movie-request tool (help + owner-chat) ----------

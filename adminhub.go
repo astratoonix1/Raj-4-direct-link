@@ -116,6 +116,11 @@ func (a *App) notifyUserMsg(m *Msg, code, email string) {
 	if email != "" {
 		who += " (" + email + ")"
 	}
+	if m.To != "" {
+		if t := a.hub.TeamByID(m.To); t != nil {
+			who += " → 👥 Admin " + t.Name
+		}
+	}
 	a.toAdmins(fmt.Sprintf("📩 Naya message — %s\n\n%s\n\n%s🧵 %s\n↩️ Reply karo, jawab site par dikhega.", who, m.Text, a.idLine(code), code), a.msgKB(code))
 	// AI assistant jawab de (agar on hai aur tum 20 min se chup ho)
 	if a.acc != nil {
