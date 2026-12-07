@@ -100,6 +100,14 @@ ya /ad <image https link> | text | link
 /subup 1234 Hindi — .srt/.vtt file ko Reply karke (ya file ke caption mein)
 /subtr 1234 1 Hinglish — Gemini se subtitle translate (1 = track number)
 /marks 1234 — us file ka sab kuch ek jagah`},
+	{"team", "👥 Team admins", `👥 TEAM ADMINS (max 10)
+/addadmin Naam | Gmail | Phone | Age | Photo URL | Telegram | WhatsApp — pehle 4 zaroori, baaki optional (chhodne ke liye - likho)
+/addadmin Amit Kumar | amit@gmail.com | 9876543210 | 24
+/admins — list (Gmail, phone, age ke saath)
+/rmadmin 2 — list ka number daalke hatao
+🙋 Site par koi bhi "Become an admin" form bhare to yahan bot mein application aati hai — ✅ Approve / ❌ Reject button dabao.
+/applications — pending list · /approve <number> · /reject <number>
+Contact Owner page par sabko naam + photo + Telegram/WhatsApp dikhta hai; user kisi admin ko message kare to AI usi ke naam se jawab deta hai.`},
 	{"fest", "🎉 Festival", `🎉 FESTIVAL THEME
 /festival — haal
 /festival <naam> — site par halka festival mahaul. Naam: diwali holi durgapuja navratri dussehra ganesh janmashtami ramnavami shivratri rakhi saraswati kalipuja lakshmi rathyatra chhath sankranti bohagbihu maghbihu katibihu boishakh hanuman guru newyear christmas

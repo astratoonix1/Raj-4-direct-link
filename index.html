@@ -1413,6 +1413,8 @@ function renderContact(){
    '<div class="pxbig">'+ownerCard()+'</div><div class="owner">'+rajAv(76)+'<div><h1 style="margin:0">'+esc(nm)+'</h1><span class="sub">Site owner</span></div></div>'+
    '<p class="about">'+esc(o.about||'')+'</p>'+(o.telegram?'<a class="btn ghost" target="_blank" rel="noopener" href="https://t.me/'+esc(o.telegram)+'">✈️ Find me on Telegram</a>':'')+
    '<div id="tmw" style="display:none"><h3>Who do you want to message?</h3><div class="tmrow" id="tmrow"></div><div id="tmc"></div></div>'+
+   (ME&&ME.admin?'':'<details class="tadm card" id="tapl" style="margin-top:22px"><summary>🙋 Become an admin <small>Apply here</small></summary><p class="sub" style="margin:10px 0 0">Fill this form. The owner gets it on Telegram and approves or rejects it. If approved, you appear here as a team admin.</p>'+
+    '<form id="apf" autocomplete="off"><input class="f1" id="ap_n" placeholder="Your name" maxlength="40" required value="'+esc(ME?ME.name:'')+'"><input id="ap_e" type="email" placeholder="Your Gmail" maxlength="120" required value="'+esc(ME&&ME.email?ME.email:'')+'"><input id="ap_p" type="tel" placeholder="Phone number" maxlength="20" required><input id="ap_a" type="number" min="15" max="99" placeholder="Age" required><input id="ap_i" type="url" placeholder="Photo URL (optional)" maxlength="400"><input id="ap_t" placeholder="Telegram username (optional)" maxlength="40"><input id="ap_w" type="tel" placeholder="WhatsApp number with country code (optional)" maxlength="20"><div class="err f1" id="ape"></div><div class="ok f1" id="apo" style="color:#4ade80"></div><button class="btn red f1" type="submit">Send application</button></form></details>')+
    '<h3 id="sth">Send a message</h3><form id="cf" class="card">'+'<label>Your name</label>'+(ME?'<input id="cn" value="'+esc(ME.name)+'" disabled>':'<input id="cn" maxlength="40" placeholder="Your name" value="'+esc((ls('atx-cname','')||''))+'" required>')+
    '<label>Message</label><textarea id="ct" rows="4" maxlength="1000" placeholder="Write your message…" required></textarea><div class="err" id="er"></div><button class="btn red" type="submit">Send</button>'+
    (ME?'':'<small>You can send a message without logging in. If you create an account, the replies will always be saved.</small>')+'</form>'+
@@ -1455,6 +1457,10 @@ function renderContact(){
   var cfm=$('#cf');
   submit(cfm,function(){var d={text:$('#ct').value,to:CTO};if(!ME){d.name=$('#cn').value.trim();ss('atx-cname',d.name)}
     return post('/api/contact',d).then(function(){$('#ct').value='';toast('Message sent ✓ The reply will appear below');burst=Date.now()+30000;loadT(true);var t=$('#th');if(t)t.scrollIntoView({behavior:'smooth',block:'end'})})});
+  var apf=$('#apf');
+  if(apf)apf.onsubmit=function(ev){ev.preventDefault();var b=$('button[type=submit]',apf),er=$('#ape'),ok=$('#apo');er.textContent='';ok.textContent='';b.disabled=true;
+    post('/api/team/apply',{name:$('#ap_n').value.trim(),email:$('#ap_e').value.trim(),phone:$('#ap_p').value.trim(),age:parseInt($('#ap_a').value,10)||0,photo:$('#ap_i').value.trim(),telegram:$('#ap_t').value.trim(),whatsapp:$('#ap_w').value.trim()})
+      .then(function(){apf.reset();ok.textContent='Application sent ✓ The owner will review it. If approved, you will appear here as an admin.';toast('Application sent ✓')}).catch(function(e){er.textContent=e.message}).then(function(){b.disabled=false})};
   var taf=$('#taf');
   if(taf)taf.onsubmit=function(ev){ev.preventDefault();var b=$('button[type=submit]',taf),er=$('#tae');er.textContent='';b.disabled=true;
     post('/api/team/add',{name:$('#ta_n').value.trim(),email:$('#ta_e').value.trim(),phone:$('#ta_p').value.trim(),age:parseInt($('#ta_a').value,10)||0,photo:$('#ta_i').value.trim(),telegram:$('#ta_t').value.trim(),whatsapp:$('#ta_w').value.trim()})

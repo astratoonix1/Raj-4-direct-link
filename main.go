@@ -1236,7 +1236,7 @@ func (a *App) onCallback(cq *tgbotapi.CallbackQuery) {
 		a.bot.Request(tgbotapi.NewCallback(cq.ID, "Sirf admin"))
 		return
 	}
-	if a.helpCallback(cq) || a.hubCallback(cq) {
+	if a.helpCallback(cq) || a.hubCallback(cq) || a.teamCallback(cq) {
 		return
 	}
 	ctx := context.Background()
@@ -1721,6 +1721,7 @@ func main() {
 	cat.OnAttach = hub.NoteAttach
 	cat.OnTitle = hub.FulfillRequests
 	hub.OnUserMsg = app.notifyUserMsg
+	hub.OnTeamApply = app.notifyTeamApply
 	app.hub = hub
 	app.acc = &Accounts{Gemini: NewGemini(cfg.GeminiKey, cfg.GeminiModel, os.Getenv("GEMINI_BASE")), Admins: cfg.AdminEmails, ApkURL: cfg.ApkURL, ApkVersion: cfg.ApkVersion, PayQR: cfg.PayQR, PayUPI: cfg.PayUPI, Gate: cfg.RequireLogin, hub: hub, cat: cat, tmdb: tm, owner: OwnerInfo{Name: cfg.OwnerName, About: cfg.OwnerAbout, Photo: cfg.OwnerPhoto, Telegram: cfg.OwnerTelegram}}
 	app.startSeasonBackfill(nil) // purani series ke season-saal (premium season ke hisaab se) — ek baar, background mein

@@ -587,7 +587,7 @@ func fileIDFromPath(p string) (int, bool) {
 func (a *Accounts) GateHandler(next http.Handler) http.Handler {
 	open := func(p string) bool {
 		switch p {
-		case "/", "/healthz", "/api/config", "/api/me", "/api/contact", "/api/inbox", "/api/team", "/api/premium", "/api/help":
+		case "/", "/healthz", "/api/config", "/api/me", "/api/contact", "/api/inbox", "/api/team", "/api/team/apply", "/api/premium", "/api/help":
 			return true
 		}
 		return strings.HasPrefix(p, "/api/auth/") || strings.HasPrefix(p, "/share/") || isPWAPath(p)

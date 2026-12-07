@@ -56,12 +56,17 @@ type vipState struct {
 	dev      devState
 	festival string
 	team     []*TeamAdmin
+	teamApps []*TeamAdmin
 	media    mediaState
 }
 
 // loadVipSetting: Hub load ke time settings docs se (hub.go call karta hai)
 func (h *Hub) loadVipSetting(id string, b []byte) {
 	if h.loadMedia(id, b) {
+		return
+	}
+	if id == cTeamApps {
+		h.loadTeamApps(b)
 		return
 	}
 	if id == cTeamKey {

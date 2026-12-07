@@ -449,3 +449,9 @@ Owner (an ADMIN_EMAILS account) opens **Contact Owner** → the **👥 Team admi
 A message sent to an admin has its own thread (`Msg.To`); the AI answers on that admin's behalf (never pretends to be human; shares the admin's Telegram/WhatsApp if set), and the owner gets the Telegram-bot notification with "→ 👥 Admin <name>". Owner replies from the bot land in the thread of the message they answer.
 API: `GET /api/team`, `POST /api/team/add`, `POST /api/team/remove`; `/api/contact` accepts `to`; `/api/inbox?to=<id>`. Tests: `team_test.go`.
 Chat: AI/owner bubbles no longer collapse (flex-shrink bug); the thread jumps to the newest message, flashes it and scrolls the page to it when a reply arrives; polling is 2s for 30s after you send.
+
+### Add/remove admins from the Telegram bot
+`/addadmin Name | Gmail | Phone | Age | Photo URL | Telegram | WhatsApp` (first 4 required, use `-` to skip), `/admins` (list with private details), `/rmadmin <number>`. Listed in /help → 👥 Team admins.
+
+### Admin applications (approve in the bot)
+Anyone (even a guest) can open **Contact Owner → 🙋 Become an admin** and send the form (name, Gmail, phone, age, optional photo URL / Telegram / WhatsApp; 3 per hour per IP, duplicates blocked). The owner gets a Telegram message with ✅ Approve / ❌ Reject buttons (or `/applications`, `/approve <n>`, `/reject <n>`). Only on Approve does the person become a team admin (max 10); until then nothing changes on the site. The Gmail is not verified — check it before approving.

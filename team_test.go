@@ -154,3 +154,76 @@ func TestTeamThreads(t *testing.T) {
 		t.Fatal("persist")
 	}
 }
+
+func TestTeamApplyApproveReject(t *testing.T) {
+	h, _, mux, tok := teamEnv(t)
+	got := make(chan *TeamAdmin, 4)
+	h.OnTeamApply = func(a *TeamAdmin) { got <- a }
+	a := &Accounts{hub: h}
+	mux2 := http.NewServeMux()
+	a.teamRoutes(mux2)
+	body := `{"name":"Rohit","email":"Rohit@Gmail.com","phone":"98765 43210","age":21,"id":"hack","telegram":"rohit_x"}`
+	// anyone (guest) can apply
+	if w := call(mux2, "POST", "/api/team/apply", body, ""); w.Code != 200 {
+		t.Fatalf("apply: %d %s", w.Code, w.Body)
+	}
+	select {
+	case ap := <-got:
+		if ap.ID == "hack" || ap.Email != "rohit@gmail.com" {
+			t.Fatalf("app: %+v", ap)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("owner not notified")
+	}
+	// applying does NOT make an admin
+	if len(h.TeamList(false)) != 0 || len(h.TeamApps()) != 1 {
+		t.Fatal("must stay pending")
+	}
+	if w := call(mux2, "POST", "/api/team/apply", body, ""); w.Code != 409 {
+		t.Fatalf("dup pending: %d", w.Code)
+	}
+	if w := call(mux2, "POST", "/api/team/apply", `{"name":"X","email":"bad","phone":"1","age":1}`, ""); w.Code != 400 {
+		t.Fatalf("invalid: %d", w.Code)
+	}
+	id := h.TeamApps()[0].ID
+	ad, err := h.TeamApprove(id)
+	if err != nil || ad.Name != "Rohit" || len(h.TeamList(false)) != 1 || len(h.TeamApps()) != 0 {
+		t.Fatalf("approve: %v %+v", err, ad)
+	}
+	if _, err := h.TeamApprove(id); err == nil {
+		t.Fatal("double approve must fail")
+	}
+	if w := call(mux2, "POST", "/api/team/apply", body, ""); w.Code != 409 {
+		t.Fatalf("already admin: %d", w.Code)
+	}
+	// reject
+	h.rl = newLimiter()
+	call(mux2, "POST", "/api/team/apply", `{"name":"Sam","email":"sam@x.com","phone":"9876543210","age":30}`, "")
+	sid := h.TeamApps()[0].ID
+	if !h.TeamReject(sid) || len(h.TeamApps()) != 0 || h.TeamReject(sid) {
+		t.Fatal("reject")
+	}
+	// full team keeps application pending
+	for i := 0; i < 9; i++ {
+		h.TeamAdd(TeamAdmin{Name: "Adm" + string(rune('A'+i)), Email: "q" + string(rune('a'+i)) + "@x.com", Phone: "9876543210", Age: 30})
+	}
+	h.rl = newLimiter()
+	call(mux2, "POST", "/api/team/apply", `{"name":"Late","email":"late@x.com","phone":"9876543210","age":30}`, "")
+	if _, err := h.TeamApprove(h.TeamApps()[0].ID); err == nil || len(h.TeamApps()) != 1 {
+		t.Fatal("full team: approve must fail and keep pending")
+	}
+	_ = mux
+	_ = tok
+}
+
+func TestTeamApplyRateLimit(t *testing.T) {
+	h, _, _, _ := teamEnv(t)
+	for i := 0; i < 3; i++ {
+		if _, err := h.TeamApply(TeamAdmin{Name: "N" + string(rune('A'+i)), Email: "r" + string(rune('a'+i)) + "@x.com", Phone: "9876543210", Age: 30}, "9.9.9.9"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := h.TeamApply(TeamAdmin{Name: "Nope", Email: "zz@x.com", Phone: "9876543210", Age: 30}, "9.9.9.9"); err == nil {
+		t.Fatal("4th from same IP must be limited")
+	}
+}

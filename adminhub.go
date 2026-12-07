@@ -604,7 +604,7 @@ func (a *App) hubCommand(m *tgbotapi.Message) bool {
 		}
 		return u, true
 	}
-	if a.premiumCommand(m, arg) || a.vipCommand(m, arg) || a.idxCommand(m, arg) || a.trialCommand(m, arg) || a.devLimitCommand(m, arg) || a.seasonsCommand(m, arg) || a.festivalCommand(m, arg) || a.mediaCommand(m, arg) {
+	if a.premiumCommand(m, arg) || a.vipCommand(m, arg) || a.idxCommand(m, arg) || a.trialCommand(m, arg) || a.devLimitCommand(m, arg) || a.seasonsCommand(m, arg) || a.festivalCommand(m, arg) || a.mediaCommand(m, arg) || a.teamCommand(m, arg) {
 		return true
 	}
 	switch m.Command() {

@@ -263,13 +263,14 @@ type Hub struct {
 	rl *limiter
 	q  chan dbOp
 
-	ep        epState
-	uv        uvState
-	OnRequest func(r *Request)
-	OnUserMsg func(m *Msg, code, email string)
-	OnPayment func(p *PayReq)
-	Logf      func(format string, a ...any)
-	Infof     func(format string, a ...any)
+	ep          epState
+	uv          uvState
+	OnRequest   func(r *Request)
+	OnUserMsg   func(m *Msg, code, email string)
+	OnTeamApply func(t *TeamAdmin)
+	OnPayment   func(p *PayReq)
+	Logf        func(format string, a ...any)
+	Infof       func(format string, a ...any)
 }
 
 type dbOp struct {
