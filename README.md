@@ -455,3 +455,6 @@ Chat: AI/owner bubbles no longer collapse (flex-shrink bug); the thread jumps to
 
 ### Admin applications (approve in the bot)
 Anyone (even a guest) can open **Contact Owner → 🙋 Become an admin** and send the form (name, Gmail, phone, age, optional photo URL / Telegram / WhatsApp; 3 per hour per IP, duplicates blocked). The owner gets a Telegram message with ✅ Approve / ❌ Reject buttons (or `/applications`, `/approve <n>`, `/reject <n>`). Only on Approve does the person become a team admin (max 10); until then nothing changes on the site. The Gmail is not verified — check it before approving.
+
+### Update (portrait + AI owner name)
+Portrait/name block removed from the Home and category footers; it now lives only in menu → Contact Owner (plus the Help Assistant avatar). Portrait is green only (RGB/Colour modes removed; Menu → Portrait glow On/Off stays). The "Become an admin" form is green-themed. The AI assistants answer "Raj Dev" (OWNER_NAME if set) when asked who owns/created the site.
