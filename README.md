@@ -458,3 +458,9 @@ Anyone (even a guest) can open **Contact Owner → 🙋 Become an admin** and se
 
 ### Update (portrait + AI owner name)
 Portrait/name block removed from the Home and category footers; it now lives only in menu → Contact Owner (plus the Help Assistant avatar). Portrait is green only (RGB/Colour modes removed; Menu → Portrait glow On/Off stays). The "Become an admin" form is green-themed. The AI assistants answer "Raj Dev" (OWNER_NAME if set) when asked who owns/created the site.
+
+### Titles under posters in grids
+Search results and category/browse grids now show the title (2 lines) plus year/type under every poster. Before, the title only appeared in the hover overlay, which phones never show. Carousels on Home stay clean.
+
+### Other folders + TMDB accept (bot)
+`/others` (or `/folders`) now lists the unmatched ("Other") files as **folders**, one per name (qualities / languages / parts of the same name sit inside; different movies never mix). Open a folder → **🔎 Auto search** (uses the folder name) or **✍️ Naam likh ke search** (type a name or a TMDB link) → up to 5 TMDB options with poster, rating, overview → **✅ Accept** moves every file of that folder to the chosen title (poster, banner, details; shows on the site as a normal title). Also: 🗑 delete a folder (with confirm). Code: `folders.go`, test: `folders_test.go`.

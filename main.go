@@ -1001,6 +1001,9 @@ func (a *App) onMessage(m *tgbotapi.Message) {
 	if m.ReplyToMessage != nil && a.adminReply(m) {
 		return
 	}
+	if a.folderTextInput(m) {
+		return
+	}
 	name, size, ok := fileMeta(m)
 	if !ok {
 		a.send(m.Chat.ID, "Video ya file bhejo.")
@@ -1236,7 +1239,7 @@ func (a *App) onCallback(cq *tgbotapi.CallbackQuery) {
 		a.bot.Request(tgbotapi.NewCallback(cq.ID, "Sirf admin"))
 		return
 	}
-	if a.helpCallback(cq) || a.hubCallback(cq) || a.teamCallback(cq) {
+	if a.helpCallback(cq) || a.hubCallback(cq) || a.teamCallback(cq) || a.folderCallback(cq) {
 		return
 	}
 	ctx := context.Background()
@@ -1450,8 +1453,8 @@ func (a *App) onCommand(ctx context.Context, m *tgbotapi.Message) {
 			return
 		}
 		a.send(chat, a.linksText(id))
-	case "others":
-		txt, kb := a.renderOthers(0)
+	case "others", "folders":
+		txt, kb := a.renderFolders(0)
 		msg := tgbotapi.NewMessage(chat, txt)
 		msg.DisableWebPagePreview = true
 		if kb != nil {

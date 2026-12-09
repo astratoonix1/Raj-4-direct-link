@@ -16,7 +16,7 @@ Koi video ya file bhejo → main naam padhkar TMDB se title dhoondhta hoon, sahi
 
 🎬 TITLES & FILES
 /list — saare titles, har ek ke saath 🗑 delete
-/others — jinka TMDB match nahi mila (5-5 karke)
+/others (ya /folders) — jinka TMDB match nahi mila, NAAM ke hisaab se alag FOLDER mein. Folder kholo → 🔎 Auto search ya ✍️ Naam likh ke search → poster ke saath options → ✅ Accept = poori folder TMDB title ban jaati hai
 /delothers [n] — sabse naye n Other files hatao (default 5), /delothers all = sab Other
 /fix <id> <tmdb link> — galat title theek karo
    jaise: /fix 123 https://www.themoviedb.org/movie/603
