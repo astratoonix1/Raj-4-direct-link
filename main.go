@@ -47,7 +47,7 @@ import (
 	"golang.org/x/time/rate"
 )
 
-//go:embed index.html watch.html
+//go:embed index.html watch.html portrait.html
 var pages embed.FS
 
 // ============================================================
@@ -885,6 +885,7 @@ func (a *App) routes() http.Handler {
 		}
 		http.NotFound(w, r)
 	})
+	mux.HandleFunc("/portrait", func(w http.ResponseWriter, r *http.Request) { a.servePage(w, "portrait.html") })
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {

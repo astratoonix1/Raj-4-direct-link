@@ -473,3 +473,6 @@ Search results and category/browse grids now show the title (2 lines) plus year/
 Har step par ⏭ Skip (sirf wo field khaali) aur ❌ Cancel (poora band) — "skip"/"cancel" type karke bhi chalta hai. Aakhir mein "✅ Ad uploaded".
 Sirf text, sirf image, ya image+link — koi bhi combo chalega (text-only ad par site pe 📢 gol button banta hai). Teeno skip = cancel. 10 min inactive to wizard expire.
 Quick tarike (`/ad <image> <text> <link>`, photo+caption) pehle jaise chalte hain.
+
+## Owner portrait (animated)
+Portrait par click/tap -> `/portrait` (portrait.html, go:embed) fullscreen khulta hai: green ASCII video (loop) + 🎬/🖼 button se photo mode (aankh jhapakna, baal hilna, cursor follow). ✕ ya Esc se band. Sirf click par load hota hai, isliye normal pages ki RAM par asar nahi.
