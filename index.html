@@ -554,6 +554,7 @@ body.pav-anim.pav-green .rjav{animation:pavg 2.2s ease-in-out infinite}
 .wa .wal button.on{background:#25D366;color:#06210f;font-weight:700}
 .wa .wab{background:#25D366;color:#06210f;font-weight:700;display:inline-flex;align-items:center;gap:8px;text-decoration:none;padding:10px 18px;border-radius:6px}
 .wa .wab svg{width:20px;height:20px;fill:#06210f}
+.gbs{margin-top:14px}.gb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:13px 14px;margin-top:10px;border-radius:8px;border:1.5px solid #25D366;background:rgba(37,211,102,.1);color:#9ff0bb;font-weight:700;font-size:.95rem;text-decoration:none;cursor:pointer;text-align:center;line-height:1.3}.gb:active{transform:scale(.98)}.gb.solid{background:#25D366;color:#06210f}
 .wa .whelp{display:block;margin-top:12px;color:#9fe0b5;font-size:.86rem;text-decoration:underline}
 
 /* ---- ad popup (gol, app-icon jaisa) ---- */
@@ -782,8 +783,7 @@ function fillWA(el){
     h+='<div class="wal">'+Object.keys(WLB).map(function(k){return '<button type="button" data-l="'+k+'"'+(k===LANG?' class="on"':'')+'>'+WLB[k]+'</button>'}).join('')+'</div>';
     h+='<p>'+esc(T.t)+'</p><a class="btn wab" target="_blank" rel="noopener" href="'+esc(WA)+'">'+WAI+esc(T.b)+'</a>';
   }
-  if(help)h+='<a class="whelp" href="#/contact">'+esc(T.h)+'</a>';
-  el.innerHTML=h;el.style.display='';
+    el.innerHTML=h;el.style.display='';
   if(el.parentNode&&el.parentNode.className==='wawrap')el.parentNode.classList.add('has');
 }
 function paintWA(all){Array.prototype.forEach.call(document.querySelectorAll(all?'.wa':'.wa:not([data-done])'),fillWA)}
@@ -1200,7 +1200,7 @@ function renderLocalLogin(mode){
 }
 
 /* ============ login / signup / OTP / account ============ */
-function box(h){setActive('');app.innerHTML='<div class="login"><div class="lbox">'+h+'<div class="wa" data-help="1"></div>'+(AIKEY?'<div class="alt" style="margin-top:10px"><a href="#/help">🤖 OTP nahi aaya? Help chahiye? Assistant se poocho</a></div>':'')+'</div></div>'}
+function box(h,nh){setActive('');app.innerHTML='<div class="login"><div class="lbox">'+h+(nh?'':'<div class="gbs">'+(AIKEY?'<a class="gb solid" href="#/help">🤖 OTP not received? Get help</a>':'')+'<a class="gb" href="#/contact">💬 Message the owner</a></div>')+'<div class="wa"></div></div></div>'}
 function setErr(m){var e=$('#er');if(e){e.className='err';e.textContent=m||''}}
 function setOk(m){var e=$('#er');if(e){e.className='okm';e.textContent=m||''}}
 function submit(form,fn){
@@ -1344,7 +1344,7 @@ function loginIn(pre){
   $('#fg').onclick=function(){loginForgot({email:$('#e').value})};
 }
 function loginUp(pre){
-  box('<h1>Sign Up</h1>'+(GATE?'<p class="sub">Please sign in or sign up to watch.</p>':'')+'<form id="f"><input id="n" placeholder="Your name" required maxlength="40" autocomplete="name" value="'+esc(pre.name||'')+'"><input id="e" type="email" placeholder="Gmail (we will send the OTP here)" required autocomplete="email" value="'+esc(pre.email||'')+'"><input id="p" type="password" placeholder="Password (at least 8 characters)" required minlength="8" autocomplete="new-password"><div class="err" id="er"></div><button class="btn red" type="submit">Send OTP</button></form><div class="alt">Already have an account? <a id="si">Sign In</a></div><small>Only one account per Gmail. Enter your email correctly — the OTP will be sent there.</small>');
+  box('<h1>Sign Up</h1>'+(GATE?'<p class="sub">Please sign in or sign up to watch.</p>':'')+'<form id="f"><input id="n" placeholder="Your name" required maxlength="40" autocomplete="name" value="'+esc(pre.name||'')+'"><input id="e" type="email" placeholder="Gmail (we will send the OTP here)" required autocomplete="email" value="'+esc(pre.email||'')+'"><input id="p" type="password" placeholder="Password (at least 8 characters)" required minlength="8" autocomplete="new-password"><div class="err" id="er"></div><button class="btn red" type="submit">Send OTP</button></form><a class="gb" id="si">Already have an account? Sign In</a><small style="display:block;margin-top:14px">Only one account per Gmail. Enter your email correctly — the OTP will be sent there.</small>');
   submit($('#f'),function(){var d={name:$('#n').value.trim(),email:$('#e').value.trim(),password:$('#p').value};return post('/api/auth/signup',d).then(function(){loginOtp({email:d.email,name:d.name})})});
   $('#si').onclick=function(){loginIn({email:$('#e').value})};
 }
@@ -1356,12 +1356,12 @@ function loginOtp(pre){
   $('#bk').onclick=function(){loginUp({email:pre.email,name:pre.name})};
 }
 function loginForgot(pre){
-  box('<h1>Forgot password?</h1><p class="sub">Enter your Gmail and we will send you an OTP.</p><form id="f"><input id="e" type="email" placeholder="Gmail" required value="'+esc(pre.email||'')+'"><div class="err" id="er"></div><button class="btn red" type="submit">Send OTP</button></form><div class="alt"><a id="si">Back to Sign In</a></div>');
+  box('<h1>Forgot password?</h1><p class="sub">Enter your Gmail and we will send you an OTP. It is valid for 10 minutes.</p><form id="f"><input id="e" type="email" placeholder="Gmail" required value="'+esc(pre.email||'')+'"><div class="err" id="er"></div><button class="btn red" type="submit">Send OTP</button></form><div class="alt"><a id="si">Back to Sign In</a></div>');
   submit($('#f'),function(){var em=$('#e').value.trim();return post('/api/auth/forgot',{email:em}).then(function(){loginReset({email:em})})});
   $('#si').onclick=function(){loginIn({email:$('#e').value})};
 }
 function loginReset(pre){
-  box('<h1>New password</h1><p class="sub"><b>'+esc(pre.email)+'</b> — if an account exists, an OTP has been sent (check spam too).</p><form id="f"><input id="o" class="otp" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code" required><input id="p" type="password" placeholder="New password (8+ characters)" required minlength="8" autocomplete="new-password"><div class="err" id="er"></div><button class="btn red" type="submit">Change password</button></form><button class="btn ghost wide" id="rs" type="button">Resend OTP</button>');
+  box('<h1>New password</h1><p class="sub"><b>'+esc(pre.email)+'</b> — if an account exists, an OTP has been sent. It is valid for 10 minutes (check spam too).</p><form id="f"><input id="o" class="otp" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code" required><input id="p" type="password" placeholder="New password (8+ characters)" required minlength="8" autocomplete="new-password"><div class="err" id="er"></div><button class="btn red" type="submit">Change password</button></form><button class="btn ghost wide" id="rs" type="button">Resend OTP</button>');
   submit($('#f'),function(){return post('/api/auth/reset',{email:pre.email,otp:$('#o').value.trim(),password:$('#p').value}).then(function(){toast('Password changed ✓ Please sign in');loginIn({email:pre.email})})});
   resendBtn($('#rs'),function(){return post('/api/auth/forgot',{email:pre.email})});
 }
@@ -1370,7 +1370,7 @@ function renderAccount(){
    '<form id="nf"><input id="n" value="'+esc(ME.name)+'" maxlength="40" required><button class="btn ghost wide" type="submit">Save name</button></form>'+
    '<div id="ec"><button class="btn ghost wide" id="ecb" type="button">Change email</button></div><div class="err" id="er"></div>'+
    '<button class="btn red" id="lo" type="button">Sign out</button>'+
-   '<small>Your My List, Likes and Continue Watching are linked to this account — sign in on any device to get them.</small>');
+   '<small>Your My List, Likes and Continue Watching are linked to this account — sign in on any device to get them.</small>',true);
   submit($('#nf'),function(){return post('/api/me/name',{name:$('#n').value.trim()}).then(function(){ME.name=$('#n').value.trim();paintProfile();toast('Name updated ✓');renderAccount()})});
   $('#lo').onclick=doLogout;
   $('#ecb').onclick=function(){
