@@ -638,29 +638,20 @@ func (a *App) hubCommand(m *tgbotapi.Message) bool {
 		if arg == "" {
 			ad := a.hub.Ad()
 			st := "koi ad set nahi hai"
-			if ad.Img != "" {
+			if ad.Img != "" || ad.Text != "" {
 				st = "band hai"
 				if ad.On {
 					st = "CHALU hai"
 				}
 				st += "\nText: " + ad.Text + "\nLink: " + ad.URL
 			}
-			a.send(chat, "📢 Ad: "+st+"\n\nSet karne ke 2 tarike:\n1) /ad <image https link> | text | link\n2) Photo bhejo, caption mein: /ad text | link\n\n/adon /adoff /addel")
+			a.send(chat, "📢 Abhi: "+st+"\n\n(Seedha bhi chalta hai: /ad <image> <text> <link>)")
+			a.adWizardStart(chat)
 			return true
 		}
-		parts := strings.SplitN(arg, "|", 2)
-		img := strings.TrimSpace(parts[0])
-		if !isHTTPSURL(img) {
-			a.send(chat, "❌ Pehla hissa image ka https:// link hona chahiye.\nYa seedha photo bhejo, caption: /ad text | link")
-			return true
-		}
-		rest := ""
-		if len(parts) > 1 {
-			rest = parts[1]
-		}
-		text, link, ok := ParseAdTextLink(rest)
+		img, text, link, ok := ParseAdCommand(arg)
 		if !ok {
-			a.send(chat, "❌ Link https:// se shuru hona chahiye.")
+			a.send(chat, "❌ Pehla hissa image ka https:// link hona chahiye, aur button wala link bhi https:// se shuru ho.\nYa seedha photo bhejo, caption: /ad text <link>")
 			return true
 		}
 		a.hub.SetAd(Ad{On: true, Img: img, Text: text, URL: link})

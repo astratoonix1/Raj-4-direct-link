@@ -980,6 +980,9 @@ func (a *App) onMessage(m *tgbotapi.Message) {
 		return
 	}
 	ctx := context.Background()
+	if a.adWizardMessage(m) {
+		return
+	}
 	if len(m.Photo) > 0 && strings.HasPrefix(strings.TrimSpace(m.Caption), "/ad") {
 		a.adPhoto(m)
 		return
@@ -1239,7 +1242,7 @@ func (a *App) onCallback(cq *tgbotapi.CallbackQuery) {
 		a.bot.Request(tgbotapi.NewCallback(cq.ID, "Sirf admin"))
 		return
 	}
-	if a.helpCallback(cq) || a.hubCallback(cq) || a.teamCallback(cq) || a.folderCallback(cq) {
+	if a.helpCallback(cq) || a.hubCallback(cq) || a.teamCallback(cq) || a.folderCallback(cq) || a.adWizardCallback(cq) {
 		return
 	}
 	ctx := context.Background()

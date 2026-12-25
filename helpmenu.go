@@ -86,9 +86,10 @@ User ke message ko Reply karo → jawab site par dikhta hai.`},
 /qualitylock on|off — free users 480p tak, 720p+ sirf VIP (premium system ON ho tab)
 /addsub <file id> <language> <https .srt/.vtt link>, /sublist <file id>, /subdel <file id> <number>`},
 	{"pop", "📢 Ad Popup", `📢 AD POPUP (home page ka gol)
-Photo bhejo, caption: /ad text | https://link
-ya /ad <image https link> | text | link
-/ad — haal, /adon /adoff /addel`},
+/ad — step-by-step: bot pehle image link/photo maangta hai, phir text, phir button link.
+   Har step par ⏭ Skip (sirf wo hissa chhodo) ya ❌ Cancel (sab band). Sirf text / sirf image bhi chalega.
+Seedha: /ad <image> <text> <link> ya photo + caption /ad text <link>
+/adon /adoff /addel`},
 	{"test", "🔧 Test", `🔧 TEST
 /testmail <email> — Gmail OTP mail jaa rahi hai ya nahi`},
 	{"play", "🎬 Player extras", `🎬 PLAYER EXTRAS (file id = site ke /w/1234 wala number)

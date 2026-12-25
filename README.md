@@ -464,3 +464,12 @@ Search results and category/browse grids now show the title (2 lines) plus year/
 
 ### Other folders + TMDB accept (bot)
 `/others` (or `/folders`) now lists the unmatched ("Other") files as **folders**, one per name (qualities / languages / parts of the same name sit inside; different movies never mix). Open a folder → **🔎 Auto search** (uses the folder name) or **✍️ Naam likh ke search** (type a name or a TMDB link) → up to 5 TMDB options with poster, rating, overview → **✅ Accept** moves every file of that folder to the chosen title (poster, banner, details; shows on the site as a normal title). Also: 🗑 delete a folder (with confirm). Code: `folders.go`, test: `folders_test.go`.
+
+### /ad without `|`
+`/ad <image https link> <full text, many lines OK> <link at the very end>` now works (the last https link becomes the button; the popup button says "💬 Join WhatsApp" for WhatsApp links). The old `/ad <image> | text | link` and photo + caption `/ad text <link>` also work. Text limit raised to 700 characters. Test: `ad_test.go`.
+
+## /ad wizard
+`/ad` (bina kuch likhe) bot ko step-by-step mode mein daalta hai: 1) image https link ya seedha photo, 2) text, 3) button link.
+Har step par ⏭ Skip (sirf wo field khaali) aur ❌ Cancel (poora band) — "skip"/"cancel" type karke bhi chalta hai. Aakhir mein "✅ Ad uploaded".
+Sirf text, sirf image, ya image+link — koi bhi combo chalega (text-only ad par site pe 📢 gol button banta hai). Teeno skip = cancel. 10 min inactive to wizard expire.
+Quick tarike (`/ad <image> <text> <link>`, photo+caption) pehle jaise chalte hain.

@@ -1681,13 +1681,13 @@ function placeAds(n){
 var AD=null,adT=0,adBtn=null,adM=null,adOpen=false;
 function adBuild(){
   if(!AD||adBtn)return;
-  adBtn=document.createElement('button');adBtn.id='adp';adBtn.type='button';adBtn.setAttribute('aria-label','Ad');adBtn.style.backgroundImage='url("'+AD.img.replace(/"/g,'%22')+'")';
+  adBtn=document.createElement('button');adBtn.id='adp';adBtn.type='button';adBtn.setAttribute('aria-label','Ad');if(AD.img)adBtn.style.backgroundImage='url("'+AD.img.replace(/"/g,'%22')+'")';else{adBtn.textContent='📢';adBtn.style.fontSize='30px';adBtn.style.background='linear-gradient(135deg,#1db954,#0b6b2e)'}
   adBtn.onclick=adShowFull;document.body.appendChild(adBtn);
   adM=document.createElement('div');adM.id='adm';
   adM.innerHTML='<div class="ab"><button class="ax" type="button" aria-label="Close">×</button><img alt=""><div class="at"></div></div>';
-  adM.querySelector('img').src=AD.img;
+  if(AD.img)adM.querySelector('img').src=AD.img;else adM.querySelector('img').style.display='none';
   var t=adM.querySelector('.at');if(AD.text)t.textContent=AD.text;else t.style.display='none';
-  if(AD.url&&/^https?:\/\//.test(AD.url)){var a=document.createElement('a');a.className='ag';a.target='_blank';a.rel='noopener';a.href=AD.url;a.textContent='Open →';adM.querySelector('.ab').appendChild(a)}
+  if(AD.url&&/^https?:\/\//.test(AD.url)){var a=document.createElement('a');a.className='ag';a.target='_blank';a.rel='noopener';a.href=AD.url;a.textContent=/whatsapp\.com|wa\.me/i.test(AD.url)?'💬 Join WhatsApp':/t\.me\//i.test(AD.url)?'✈️ Open Telegram':'Open →';adM.querySelector('.ab').appendChild(a)}
   adM.querySelector('.ax').onclick=adClose;
   adM.onclick=function(e){if(e.target===adM)adClose()};
   document.body.appendChild(adM);
@@ -2127,7 +2127,7 @@ function route(){
 window.addEventListener('hashchange',function(){route();setTimeout(placeAds,900)});
 try{var nq=new URLSearchParams(location.search).get('next');if(nq&&/^\/w\/\d+$/.test(nq)){sessionStorage.setItem('atx-next',nq);history.replaceState(null,'','/'+location.hash)}}catch(e){}
 new MutationObserver(function(){paintWA(false)}).observe(app,{childList:true,subtree:true});
-api('/api/config').then(function(c){if(!c)return;if(c.thumb)THUMB=c.thumb;ACC=!!c.accounts;GATE=ACC&&!!c.gate;WA=c.wa||'';PREM=ACC&&!!c.prem;if(c.defq==='high')DEFQ='high';FEST=c.festival||'';QLOCK=!!c.qlock;OWNER=c.owner||{};AD=c.ad&&c.ad.img?c.ad:null;ADS=c.ads&&(c.ads.banner||c.ads.pop)?c.ads:null;AIKEY=!!c.ai;APK=c.apk&&c.apk.url?c.apk:null;if(c.site){SITE=c.site;$('#logo').textContent=c.site;document.title=c.site}if(c.logo){var im=new Image();im.className='logoimg';im.alt=SITE;im.onload=function(){$('#logo').textContent='';$('#logo').appendChild(im)};im.src=c.logo}}).catch(function(){}).then(function(){return ACC?loadMe():0}).then(function(){netProbe();paintProfile();themeMenu();route();rv(app);if(FEST)festival(FEST);setTimeout(premWelcome,900);setTimeout(placeAds,1200);pollInbox();if(apkOK()){var m=$('#mapk');if(m)m.style.display=''};setInterval(function(){if(!document.hidden)pollInbox()},30000)});
+api('/api/config').then(function(c){if(!c)return;if(c.thumb)THUMB=c.thumb;ACC=!!c.accounts;GATE=ACC&&!!c.gate;WA=c.wa||'';PREM=ACC&&!!c.prem;if(c.defq==='high')DEFQ='high';FEST=c.festival||'';QLOCK=!!c.qlock;OWNER=c.owner||{};AD=c.ad&&(c.ad.img||c.ad.text)?c.ad:null;ADS=c.ads&&(c.ads.banner||c.ads.pop)?c.ads:null;AIKEY=!!c.ai;APK=c.apk&&c.apk.url?c.apk:null;if(c.site){SITE=c.site;$('#logo').textContent=c.site;document.title=c.site}if(c.logo){var im=new Image();im.className='logoimg';im.alt=SITE;im.onload=function(){$('#logo').textContent='';$('#logo').appendChild(im)};im.src=c.logo}}).catch(function(){}).then(function(){return ACC?loadMe():0}).then(function(){netProbe();paintProfile();themeMenu();route();rv(app);if(FEST)festival(FEST);setTimeout(premWelcome,900);setTimeout(placeAds,1200);pollInbox();if(apkOK()){var m=$('#mapk');if(m)m.style.display=''};setInterval(function(){if(!document.hidden)pollInbox()},30000)});
 })();
 </script>
 </body>

@@ -5,6 +5,7 @@ package main
 
 import (
 	"net/http"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -38,7 +39,7 @@ func (h *Hub) SetAd(a Ad) {
 func (h *Hub) SetAdOn(on bool) bool {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	if h.ad.Img == "" {
+	if h.ad.Img == "" && h.ad.Text == "" {
 		return false
 	}
 	h.ad.On = on
@@ -67,20 +68,65 @@ func ParseAdTextLink(s string) (text, link string, ok bool) {
 	if link != "" && !isHTTPSURL(link) {
 		return "", "", false
 	}
-	if r := []rune(text); len(r) > 240 {
-		text = string(r[:240])
+	return clipAdText(text), link, true
+}
+
+func clipAdText(text string) string {
+	if r := []rune(text); len(r) > 700 {
+		text = string(r[:700])
 	}
-	return text, link, true
+	return text
+}
+
+var reAdURL = regexp.MustCompile(`https?://[^\s"'<>]+`)
+
+// ParseAdBody: "text | link" (purana tarika) YA seedha "poora text ... <link>" (| ke bina; aakhri https link = button).
+func ParseAdBody(s string) (text, link string, ok bool) {
+	s = strings.TrimSpace(s)
+	if strings.Contains(s, "|") {
+		return ParseAdTextLink(s)
+	}
+	locs := reAdURL.FindAllStringIndex(s, -1)
+	if len(locs) == 0 {
+		return clipAdText(s), "", true
+	}
+	last := locs[len(locs)-1]
+	// link text ke bilkul aakhir mein ho tabhi button banta hai (beech ka link text ka hissa hi rehta hai)
+	if strings.TrimSpace(s[last[1]:]) != "" {
+		return clipAdText(s), "", true
+	}
+	link = strings.TrimRight(s[last[0]:last[1]], ".,;)")
+	if !isHTTPSURL(link) {
+		return "", "", false
+	}
+	return clipAdText(strings.TrimSpace(s[:last[0]])), link, true
+}
+
+// ParseAdCommand: "/ad" ke baad ka poora hissa -> image, text, link.
+// Chalte hain: "<img> | text | link"  ya  "<img> <text (kai line)> <link>".
+func ParseAdCommand(arg string) (img, text, link string, ok bool) {
+	arg = strings.TrimSpace(arg)
+	i := strings.IndexAny(arg, " \t\r\n|")
+	if i < 0 {
+		i = len(arg)
+	}
+	img = strings.TrimSpace(arg[:i])
+	if !isHTTPSURL(img) {
+		return "", "", "", false
+	}
+	rest := strings.TrimLeft(strings.TrimSpace(arg[i:]), "|")
+	text, link, ok = ParseAdBody(rest)
+	return img, text, link, ok
 }
 
 // adPublic: site ke liye (sirf jab ad on ho)
 func (a *Accounts) adPublic() map[string]any {
 	ad := a.hub.Ad()
-	if !ad.On || ad.Img == "" {
+	if !ad.On || (ad.Img == "" && ad.Text == "") {
 		return nil
 	}
 	img := ad.Img
-	if strings.HasPrefix(img, "tg:") {
+	if img != "" && strings.HasPrefix(img, "tg:") {
 		img = "/api/ad/img?v=" + strconv.FormatInt(ad.Updated.Unix(), 10)
 	}
 	return map[string]any{"img": img, "text": ad.Text, "url": ad.URL, "v": ad.Updated.Unix()}
