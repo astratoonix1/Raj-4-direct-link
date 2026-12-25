@@ -3,7 +3,7 @@ RUN apk add --no-cache git ca-certificates tzdata
 WORKDIR /build
 COPY go.mod .
 COPY *.go ./
-COPY index.html watch.html ./
+COPY *.html ./
 RUN go mod tidy
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-w -s" -o nx .
 
